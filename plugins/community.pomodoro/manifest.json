@@ -1,0 +1,10 @@
+{
+  "id": "community.pomodoro",
+  "name": "Pomodoro",
+  "author": "Blink Note",
+  "description": "Focus timer in the statusbar with short and long breaks, daily stats, and a /pomodoro log line.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "tags": ["productivity", "timer", "focus", "pomodoro"],
+  "codeBlocks": []
+}

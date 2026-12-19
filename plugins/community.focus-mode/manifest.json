@@ -1,0 +1,10 @@
+{
+  "id": "community.focus-mode",
+  "name": "Focus Mode",
+  "author": "Blink Note",
+  "description": "Hide distractions and dim everything except the paragraph you are writing, with optional typewriter scrolling.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "tags": ["writing", "focus", "zen", "typewriter"],
+  "codeBlocks": []
+}

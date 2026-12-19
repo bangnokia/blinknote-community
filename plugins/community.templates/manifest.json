@@ -1,0 +1,10 @@
+{
+  "id": "community.templates",
+  "name": "Templates",
+  "author": "Blink Note",
+  "description": "Meeting, journal, weekly review and more from / or Cmd+K. Notes titled \"Template: Name\" become your own, with {{date}} and {{cursor}}.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "tags": ["productivity", "templates", "writing", "journal"],
+  "codeBlocks": []
+}

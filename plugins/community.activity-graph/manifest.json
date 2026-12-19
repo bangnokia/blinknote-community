@@ -1,0 +1,10 @@
+{
+  "id": "community.activity-graph",
+  "name": "Activity Graph",
+  "author": "Blink Note",
+  "description": "A GitHub-style heatmap of words written and notes touched each day, with streaks.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "tags": ["productivity", "writing", "statistics", "heatmap", "streaks"],
+  "codeBlocks": ["activity"]
+}

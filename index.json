@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "id": "community.activity-graph",
+      "name": "Activity Graph",
+      "author": "Blink Note",
+      "description": "A GitHub-style heatmap of words written and notes touched each day, with streaks.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "tags": [
+        "productivity",
+        "writing",
+        "statistics",
+        "heatmap",
+        "streaks"
+      ],
+      "path": "plugins/community.activity-graph/plugin.js",
+      "sha256": "7bc65741ef2b2319135783937f2bb3fc424c9e13ee6a6974086b6629aa6fd841"
+    },
+    {
+      "id": "community.calendar",
+      "name": "Calendar",
+      "author": "Blink Note",
+      "description": "Month calendar for daily notes: dots on days with a note, keyboard navigation, previous/next day.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "tags": [
+        "calendar",
+        "daily notes",
+        "journal",
+        "navigation"
+      ],
+      "path": "plugins/community.calendar/plugin.js",
+      "sha256": "663656422199865cc45bb12c620a93fe1016d9d6f541de01342917ef73d9e774"
+    },
+    {
+      "id": "community.focus-mode",
+      "name": "Focus Mode",
+      "author": "Blink Note",
+      "description": "Hide distractions and dim everything except the paragraph you are writing, with optional typewriter scrolling.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "tags": [
+        "writing",
+        "focus",
+        "zen",
+        "typewriter"
+      ],
+      "path": "plugins/community.focus-mode/plugin.js",
+      "sha256": "acdef8129944281ab3fd214ae9103d873e3ed720df69cce3ea8f0f50d855269d"
+    },
+    {
+      "id": "community.kanban",
+      "name": "Kanban",
+      "author": "Blink Note",
+      "description": "Turn a kanban code block of ## columns and - [ ] cards into a calm board with tags, due dates and links. Type /kanban.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "tags": [
+        "productivity",
+        "tasks",
+        "board",
+        "code-block"
+      ],
+      "path": "plugins/community.kanban/plugin.js",
+      "sha256": "b36cc3b4d2c7dd347d76021b6c8acc9e2d75e2be33a945aad4daabba51cb8504"
+    },
+    {
+      "id": "community.linked-mentions",
+      "name": "Linked Mentions",
+      "author": "Blink Note",
+      "description": "Shows the notes that link to the open note below the editor, with the line that mentions it.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "tags": [
+        "backlinks",
+        "links",
+        "wiki links",
+        "navigation"
+      ],
+      "path": "plugins/community.linked-mentions/plugin.js",
+      "sha256": "de9ec4db5e0634c1a89cf00bbf86a9c5b888191b5b72617386b57857ad4da05f"
+    },
+    {
+      "id": "community.pomodoro",
+      "name": "Pomodoro",
+      "author": "Blink Note",
+      "description": "Focus timer in the statusbar with short and long breaks, daily stats, and a /pomodoro log line.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "tags": [
+        "productivity",
+        "timer",
+        "focus",
+        "pomodoro"
+      ],
+      "path": "plugins/community.pomodoro/plugin.js",
+      "sha256": "ec815a6f6c29bc971e8e1e00c2060f4bb103b627801515e2292debb0467ce902"
+    },
+    {
+      "id": "community.templates",
+      "name": "Templates",
+      "author": "Blink Note",
+      "description": "Meeting, journal, weekly review and more from / or Cmd+K. Notes titled \"Template: Name\" become your own, with {{date}} and {{cursor}}.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "tags": [
+        "productivity",
+        "templates",
+        "writing",
+        "journal"
+      ],
+      "path": "plugins/community.templates/plugin.js",
+      "sha256": "a5c871b5593d7d211fc488c75f8c8a9d1ecb38c482f176c431f4282e0d0a5250"
+    },
+    {
+      "id": "community.writing-goal",
+      "name": "Writing Goal",
+      "author": "Blink Note",
+      "description": "A daily word goal in the statusbar with a progress ring, streaks, and your last 7 days.",
+      "version": "1.0.0",
+      "apiVersion": 1,
+      "tags": [
+        "productivity",
+        "writing",
+        "word-count",
+        "goals",
+        "streaks"
+      ],
+      "path": "plugins/community.writing-goal/plugin.js",
+      "sha256": "6bbb19637380f8b00f283fca85f243211cc2eed058e6b74b65d86ca186017121"
+    }
+  ],
+  "themes": [
+    {
+      "id": "catppuccin-mocha",
+      "name": "Catppuccin Mocha",
+      "author": "Blink Note",
+      "description": "Soothing pastel lavender-and-mauve on deep indigo, from Catppuccin Mocha by the Catppuccin org (MIT).",
+      "version": "1.0.0",
+      "appearance": "dark",
+      "preview": {
+        "bg": "#1e1e2e",
+        "sidebar": "#181825",
+        "text": "#cdd6f4",
+        "accent": "#cba6f7"
+      },
+      "path": "themes/catppuccin-mocha/theme.json",
+      "sha256": "bfae8e5ecaa4614c1f8b51752dc7c494a427b823271f22eb583f9eab97ae5995"
+    },
+    {
+      "id": "everforest",
+      "name": "Everforest",
+      "author": "Blink Note",
+      "description": "Soft forest greens and warm parchment ink at medium contrast, from Everforest by sainnhe (MIT).",
+      "version": "1.0.0",
+      "appearance": "dark",
+      "preview": {
+        "bg": "#2d353b",
+        "sidebar": "#232a2e",
+        "text": "#d3c6aa",
+        "accent": "#a7c080"
+      },
+      "path": "themes/everforest/theme.json",
+      "sha256": "0c3cd1bedd1087bda98366cf02f6c39e52eac650c99bfb391238f3800f3ade16"
+    },
+    {
+      "id": "ink-and-paper",
+      "name": "Ink & Paper",
+      "author": "Blink Note",
+      "description": "A quiet typographic theme: warm paper, deep ink, serif text and a single fountain-pen blue.",
+      "version": "1.0.0",
+      "appearance": "light",
+      "preview": {
+        "bg": "#f8f5ef",
+        "sidebar": "#f1ede4",
+        "text": "#1d1b18",
+        "accent": "#2c4a78"
+      },
+      "path": "themes/ink-and-paper/theme.json",
+      "sha256": "df81f66cba9f7c4331029a012136ae2b9044da8d5e730e9626f42335c87267e2"
+    },
+    {
+      "id": "midnight-oled",
+      "name": "Midnight OLED",
+      "author": "Blink Note",
+      "description": "True black for OLED screens, with stepped near-black panels, softened text and a quiet periwinkle accent.",
+      "version": "1.0.0",
+      "appearance": "dark",
+      "preview": {
+        "bg": "#000000",
+        "sidebar": "#000000",
+        "text": "#aeb0b6",
+        "accent": "#8fa3cc"
+      },
+      "path": "themes/midnight-oled/theme.json",
+      "sha256": "7f2df6f3a16f4fd4fc63170d5694c1558b7d05e4cbdab6e2631720cfc1b4294b"
+    },
+    {
+      "id": "nord",
+      "name": "Nord",
+      "author": "Blink Note",
+      "description": "Polar Night surfaces, Snow Storm text and a cool Frost accent, from the Nord palette by Arctic Ice Studio (MIT).",
+      "version": "1.0.0",
+      "appearance": "dark",
+      "preview": {
+        "bg": "#2e3440",
+        "sidebar": "#2a2f3a",
+        "text": "#d8dee9",
+        "accent": "#88c0d0"
+      },
+      "path": "themes/nord/theme.json",
+      "sha256": "2cd0d4b8cddbab4f0a15c3dab1f0d924844caa0a55dd8589273494e41c5c8670"
+    },
+    {
+      "id": "rose-pine-dawn",
+      "name": "Rosé Pine Dawn",
+      "author": "Blink Note",
+      "description": "Warm parchment with pine, iris and rose, from Rosé Pine Dawn by the Rosé Pine team (MIT).",
+      "version": "1.0.0",
+      "appearance": "light",
+      "preview": {
+        "bg": "#faf4ed",
+        "sidebar": "#f4ede8",
+        "text": "#4b4670",
+        "accent": "#286983"
+      },
+      "path": "themes/rose-pine-dawn/theme.json",
+      "sha256": "9eb05a378f508450ffba5f698e037dae318f9b7fe99ece501206449f19ae3175"
+    }
+  ]
+}

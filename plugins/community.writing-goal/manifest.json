@@ -1,0 +1,10 @@
+{
+  "id": "community.writing-goal",
+  "name": "Writing Goal",
+  "author": "Blink Note",
+  "description": "A daily word goal in the statusbar with a progress ring, streaks, and your last 7 days.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "tags": ["productivity", "writing", "word-count", "goals", "streaks"],
+  "codeBlocks": []
+}
