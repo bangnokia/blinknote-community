@@ -7,6 +7,8 @@ export type IconName =
   | 'arrowLeft' | 'search' | 'settings' | 'agent' | 'more' | 'account'
   | 'reveal' | 'conceal' | 'chevronRight' | 'close' | 'pin' | 'note'
   | 'copy' | 'link' | 'contents' | 'trash' | 'folder' | 'tag'
+  | 'calendar' | 'chart' | 'timer' | 'clock' | 'play' | 'pause'
+  | 'target' | 'flame' | 'board' | 'add'
 
 export type ThemeAppearance = 'light' | 'dark'
 
@@ -73,6 +75,20 @@ export interface QuickItem {
   run: () => void
 }
 
+/** A full page with its own sidebar entry (plugin API 2). */
+export interface PluginViewSpec {
+  /** Unique within the plugin: 1-32 lowercase letters, numbers or hyphens. */
+  id: string
+  /** Shown in the sidebar and the page header. */
+  title: string
+  icon: IconName
+  /**
+   * Fill `container` with the page. Called every time the page opens.
+   * Return a function that removes listeners and timers started here.
+   */
+  render(container: HTMLElement, view: { close(): void }): void | (() => void)
+}
+
 export interface PluginMenuItem {
   icon: IconName
   label: string
@@ -105,6 +121,10 @@ export interface PluginContext {
   registerSidebarSection(section: SidebarSectionSpec): () => void
   registerEditorBanner(slot: 'top' | 'bottom', el: HTMLElement): () => void
   registerStatusItem(el: HTMLElement): () => void
+  /** Adds a page to the sidebar. Needs plugin API 2. */
+  registerView(view: PluginViewSpec): () => void
+  /** Opens one of this plugin's views by its id. */
+  openView(id: string): void
   registerTheme(theme: ThemeDefinition): () => void
   addStyle(css: string): () => void
   onNoteOpen(fn: (noteId: string) => void): () => void
@@ -134,6 +154,8 @@ export interface PluginContext {
     openNote(id: string, cursor?: { line: number; col?: number }): Promise<void>
     openOrCreateByTitle(title: string): Promise<void>
     getBacklinks(noteId: string): Promise<BacklinkRef[]>
+    /** When the note was created (epoch ms), or null when unknown. Needs plugin API 2. */
+    createdAt(noteId: string): number | null
   }
 }
 
@@ -143,7 +165,7 @@ export interface BlinknotePlugin {
   name: string
   description: string
   version: string
-  /** Lowest plugin API version the plugin needs (currently 1). A newer number than the app supports keeps it from loading. */
+  /** Lowest plugin API version the plugin needs (currently 2). A newer number than the app supports keeps it from loading. */
   apiVersion?: number
   activate(ctx: PluginContext): void | Promise<void>
   deactivate?(): void | Promise<void>

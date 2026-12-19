@@ -2,9 +2,9 @@
   "id": "community.calendar",
   "name": "Calendar",
   "author": "Blink Note",
-  "description": "Month calendar for daily notes: dots on days with a note, keyboard navigation, previous/next day.",
-  "version": "1.0.0",
-  "apiVersion": 1,
-  "tags": ["calendar", "daily notes", "journal", "navigation"],
+  "description": "A calendar page for your notes: a month grid showing daily notes and what you created or edited each day, with a day agenda, keyboard navigation and previous/next day.",
+  "version": "2.0.0",
+  "apiVersion": 2,
+  "tags": ["calendar", "daily notes", "journal", "agenda", "navigation"],
   "codeBlocks": []
 }
