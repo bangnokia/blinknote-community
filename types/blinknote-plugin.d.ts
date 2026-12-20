@@ -151,6 +151,10 @@ export interface PluginContext {
     getActiveNoteId(): string
     listNotes(): readonly NoteSummary[]
     readNote(id: string): Promise<string | undefined>
+    /** Replace a note's Markdown content. Returns false when the note does not exist. */
+    writeNote?(id: string, content: string): Promise<boolean>
+    /** Create a new note and return its id. */
+    createNote?(title: string, content?: string): Promise<string>
     openNote(id: string, cursor?: { line: number; col?: number }): Promise<void>
     openOrCreateByTitle(title: string): Promise<void>
     getBacklinks(noteId: string): Promise<BacklinkRef[]>

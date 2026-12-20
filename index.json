@@ -17,6 +17,7 @@
         "dashboard"
       ],
       "path": "plugins/community.activity-graph/plugin.js",
+      "readme": "plugins/community.activity-graph/README.md",
       "sha256": "5c362b96230a73e2fae0265004c00fd6bc6aff6bd77afb11c7b9549fac583142"
     },
     {
@@ -34,6 +35,7 @@
         "navigation"
       ],
       "path": "plugins/community.calendar/plugin.js",
+      "readme": "plugins/community.calendar/README.md",
       "sha256": "852fc93adddc12c0e60c051ca6080c9364c81dfe924aacc41498462362470e5b"
     },
     {
@@ -50,6 +52,7 @@
         "typewriter"
       ],
       "path": "plugins/community.focus-mode/plugin.js",
+      "readme": "plugins/community.focus-mode/README.md",
       "sha256": "acdef8129944281ab3fd214ae9103d873e3ed720df69cce3ea8f0f50d855269d"
     },
     {
@@ -66,6 +69,7 @@
         "code-block"
       ],
       "path": "plugins/community.kanban/plugin.js",
+      "readme": "plugins/community.kanban/README.md",
       "sha256": "b36cc3b4d2c7dd347d76021b6c8acc9e2d75e2be33a945aad4daabba51cb8504"
     },
     {
@@ -82,15 +86,16 @@
         "navigation"
       ],
       "path": "plugins/community.linked-mentions/plugin.js",
+      "readme": "plugins/community.linked-mentions/README.md",
       "sha256": "de9ec4db5e0634c1a89cf00bbf86a9c5b888191b5b72617386b57857ad4da05f"
     },
     {
       "id": "community.pomodoro",
       "name": "Pomodoro",
       "author": "Blink Note",
-      "description": "Focus timer in the statusbar with short and long breaks, daily stats, and a /pomodoro log line.",
-      "version": "1.0.0",
-      "apiVersion": 1,
+      "description": "Focus timer in the statusbar with a quick popover, a full Pomodoro page with 7-day stats and session history, and a /pomodoro log line.",
+      "version": "2.0.0",
+      "apiVersion": 2,
       "tags": [
         "productivity",
         "timer",
@@ -98,7 +103,26 @@
         "pomodoro"
       ],
       "path": "plugins/community.pomodoro/plugin.js",
-      "sha256": "ec815a6f6c29bc971e8e1e00c2060f4bb103b627801515e2292debb0467ce902"
+      "readme": "plugins/community.pomodoro/README.md",
+      "sha256": "07c57f969216447255ad996146714a1f9d6531796299f858693879d8f0070930"
+    },
+    {
+      "id": "community.tasks",
+      "name": "Tasks Inbox",
+      "author": "Blink Note",
+      "description": "Gather every - [ ] task across your notes into a calm Tasks page with Today, Upcoming, Quick Add, one-click completion, and /tasks blocks.",
+      "version": "1.0.0",
+      "apiVersion": 2,
+      "tags": [
+        "productivity",
+        "tasks",
+        "todo",
+        "inbox",
+        "gtd"
+      ],
+      "path": "plugins/community.tasks/plugin.js",
+      "readme": "plugins/community.tasks/README.md",
+      "sha256": "c9880d2074ca2f72945b904737dd3b264262ccac38fcb4f49fa1e8073f125f30"
     },
     {
       "id": "community.templates",
@@ -114,6 +138,7 @@
         "journal"
       ],
       "path": "plugins/community.templates/plugin.js",
+      "readme": "plugins/community.templates/README.md",
       "sha256": "a5c871b5593d7d211fc488c75f8c8a9d1ecb38c482f176c431f4282e0d0a5250"
     },
     {
@@ -131,6 +156,7 @@
         "streaks"
       ],
       "path": "plugins/community.writing-goal/plugin.js",
+      "readme": "plugins/community.writing-goal/README.md",
       "sha256": "6bbb19637380f8b00f283fca85f243211cc2eed058e6b74b65d86ca186017121"
     }
   ],

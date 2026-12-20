@@ -23,6 +23,7 @@ const plugins = dirs('plugins').map((dir) => {
   for (const key of ['name', 'author', 'description', 'version']) {
     if (!str(manifest[key], 200)) fail(`plugins/${dir}: manifest "${key}" is required`)
   }
+  const readmeFile = join(root, 'plugins', dir, 'README.md')
   return {
     id: dir,
     name: str(manifest.name, 48),
@@ -32,6 +33,7 @@ const plugins = dirs('plugins').map((dir) => {
     apiVersion: Number.isInteger(manifest.apiVersion) ? manifest.apiVersion : 1,
     tags: Array.isArray(manifest.tags) ? manifest.tags.filter((t) => typeof t === 'string').slice(0, 6) : [],
     path: `plugins/${dir}/plugin.js`,
+    ...(existsSync(readmeFile) ? { readme: `plugins/${dir}/README.md` } : {}),
     sha256: sha256(code),
   }
 })
@@ -48,6 +50,7 @@ const themes = dirs('themes').map((dir) => {
     if (!str(theme[key], 200)) fail(`themes/${dir}: "${key}" is required`)
   }
   const t = theme.tokens ?? {}
+  const readmeFile = join(root, 'themes', dir, 'README.md')
   return {
     id: dir,
     name: str(theme.name, 40),
@@ -63,6 +66,7 @@ const themes = dirs('themes').map((dir) => {
       accent: str(t['--blinknote-accent'], 32),
     },
     path: `themes/${dir}/theme.json`,
+    ...(existsSync(readmeFile) ? { readme: `themes/${dir}/README.md` } : {}),
     sha256: sha256(raw),
   }
 })
