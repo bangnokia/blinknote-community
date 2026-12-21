@@ -329,8 +329,9 @@ const CSS = `
 .bnkb-title{font-family:var(--blinknote-font-heading);font-size:15px;font-weight:600;color:var(--blinknote-text);min-width:0;overflow-wrap:anywhere}
 .bnkb-top-meta{display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:12px;color:var(--blinknote-text-muted)}
 .bnkb-summary{font-variant-numeric:tabular-nums}
-.bnkb-edit-md{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-sm);background:transparent;color:var(--blinknote-text-muted);font-size:12px;font-weight:500;transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}
+.bnkb-edit-md{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-sm);background:transparent;color:var(--blinknote-text-muted);font-size:12px;font-weight:500;cursor:pointer;transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}
 .bnkb-edit-md:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
+.bnkb-edit-md:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}
 .bnkb-board{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x proximity;scroll-padding:0 2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .bnkb-col{flex:1 0 256px;max-width:320px;min-width:0;scroll-snap-align:start;background:var(--blinknote-surface);border:1px solid var(--blinknote-border-soft);border-radius:var(--blinknote-radius-lg);padding:10px 8px 8px;transition:border-color var(--blinknote-dur-fast) ease,background-color var(--blinknote-dur-fast) ease}
 .bnkb-col.is-drop-over{border-color:var(--blinknote-accent);background:var(--blinknote-accent-soft)}
@@ -411,7 +412,7 @@ export default {
   id: 'community.kanban',
   name: 'Kanban',
   description: 'Full-width interactive Kanban board from a ```kanban block with drag-and-drop, checkboxes, inline card/column creation, tags, and [[links]].',
-  version: '2.0.1',
+  version: '2.0.2',
   apiVersion: 2,
 
   activate(ctx) {
@@ -638,10 +639,22 @@ export default {
             right.append(addColBtn)
           }
           if (editor) {
-            const editBtn = el('button', 'bnkb-edit-md')
-            editBtn.type = 'button'
+            // Use a span[role=button] so BlinknoteController's `.blinknote-diagram button`
+            // guard does not swallow mousedown, letting the click reveal the raw fence.
+            const editBtn = el('span', 'bnkb-edit-md')
+            editBtn.setAttribute('role', 'button')
+            editBtn.tabIndex = 0
             editBtn.dataset.bnkbEditMd = '1'
             editBtn.append(svgIcon('code', 12, 2), el('span', '', 'Edit Markdown'))
+            editBtn.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault()
+                const lineEl = host.closest('.blinknote-line')
+                const line = lineEl ? Number(lineEl.dataset.line) : NaN
+                const noteId = ctx.vault.getActiveNoteId()
+                if (noteId && Number.isFinite(line)) void ctx.vault.openNote(noteId, { line, col: 0 })
+              }
+            })
             right.append(editBtn)
           }
           top.append(right)

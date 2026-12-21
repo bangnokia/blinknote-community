@@ -31,6 +31,9 @@ Turn a plain Markdown ` ```kanban ` code block into a full-width, interactive Ka
 
 ## Changelog
 
+### 2.0.2
+- Fixed the **Edit Markdown** button so clicking it immediately reveals the raw ` ```kanban ` fence.
+
 ### 2.0.1
 - Moved `+ Column` into a compact header button next to `Edit Markdown` (no wasted column space at the right end).
 - Simplified each column's add-card trigger to a minimal centered `+` icon.
