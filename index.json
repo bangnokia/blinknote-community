@@ -60,7 +60,7 @@
       "name": "Kanban",
       "author": "Blink Note",
       "description": "Full-width interactive Kanban board from a ```kanban block with drag-and-drop, checkboxes, inline card/column creation, tags, and [[links]].",
-      "version": "2.0.2",
+      "version": "2.0.3",
       "apiVersion": 2,
       "tags": [
         "productivity",
@@ -71,7 +71,7 @@
       ],
       "path": "plugins/community.kanban/plugin.js",
       "readme": "plugins/community.kanban/README.md",
-      "sha256": "cf3f21a08aae48f0e7350aa4679be69a35a82e2f1af78d6c0b16e1d435f7ef4a"
+      "sha256": "e1273dbc6725b1134a33fe8d0fd2093a488ba062120265d571d6058c3516b53f"
     },
     {
       "id": "community.linked-mentions",

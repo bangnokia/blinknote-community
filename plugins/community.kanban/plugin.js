@@ -325,6 +325,7 @@ const CSS = `
 .bnkb *,.bnkb *::before,.bnkb *::after{box-sizing:border-box}
 .bnkb button{appearance:none;-webkit-appearance:none;margin:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bnkb button:focus-visible,.bnkb input:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}
+.bnkb-inner{width:fit-content;max-width:100%;margin:0 auto}
 .bnkb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px;min-height:22px}
 .bnkb-title{font-family:var(--blinknote-font-heading);font-size:15px;font-weight:600;color:var(--blinknote-text);min-width:0;overflow-wrap:anywhere}
 .bnkb-top-meta{display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:12px;color:var(--blinknote-text-muted)}
@@ -333,7 +334,7 @@ const CSS = `
 .bnkb-edit-md:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
 .bnkb-edit-md:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}
 .bnkb-board{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x proximity;scroll-padding:0 2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.bnkb-col{flex:1 0 256px;max-width:320px;min-width:0;scroll-snap-align:start;background:var(--blinknote-surface);border:1px solid var(--blinknote-border-soft);border-radius:var(--blinknote-radius-lg);padding:10px 8px 8px;transition:border-color var(--blinknote-dur-fast) ease,background-color var(--blinknote-dur-fast) ease}
+.bnkb-col{flex:0 0 296px;width:296px;min-width:0;scroll-snap-align:start;background:var(--blinknote-surface);border:1px solid var(--blinknote-border-soft);border-radius:var(--blinknote-radius-lg);padding:10px 8px 8px;transition:border-color var(--blinknote-dur-fast) ease,background-color var(--blinknote-dur-fast) ease}
 .bnkb-col.is-drop-over{border-color:var(--blinknote-accent);background:var(--blinknote-accent-soft)}
 .bnkb-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px}
 .bnkb-col-title{margin:0;font-family:var(--blinknote-font-ui);font-size:13px;font-weight:600;line-height:1.35;color:var(--blinknote-text-secondary);min-width:0;overflow-wrap:anywhere}
@@ -383,7 +384,7 @@ const CSS = `
 .bnkb-add-trigger{display:flex;align-items:center;justify-content:center;width:100%;height:28px;margin-top:6px;padding:0;border:0;border-radius:var(--blinknote-radius-md);background:transparent;color:var(--blinknote-text-faint);transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}
 .bnkb-add-trigger:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
 .bnkb-inline-form{margin-top:6px;display:flex;flex-direction:column;gap:6px}
-.bnkb-col-add-bar{display:flex;align-items:center;gap:6px;margin:0 2px 10px;max-width:320px}
+.bnkb-col-add-bar{display:flex;align-items:center;gap:6px;margin:0 2px 10px auto;max-width:320px}
 .bnkb-col-add-bar .bnkb-inline-input{flex:1;min-width:0;padding:5px 9px}
 .bnkb-inline-input{width:100%;padding:7px 9px;border:1px solid var(--blinknote-border-strong);border-radius:var(--blinknote-radius-md);background:var(--blinknote-surface-elevated);color:var(--blinknote-text);font-family:inherit;font-size:13px;line-height:1.4;-webkit-user-select:text;user-select:text}
 .bnkb-inline-input::placeholder{color:var(--blinknote-text-faint)}
@@ -403,7 +404,7 @@ const CSS = `
 .bnkb-empty-title{font-size:14px;font-weight:600;color:var(--blinknote-text-secondary)}
 .bnkb-empty-text{margin-top:4px;font-size:13px;color:var(--blinknote-text-muted)}
 .bnkb-empty-hint{margin-top:8px;font-size:12px;color:var(--blinknote-text-faint)}
-@media (max-width:600px){.bnkb-board{scroll-snap-type:x mandatory;gap:8px}.bnkb-col{flex:0 0 82%;max-width:none}}
+@media (max-width:600px){.bnkb-inner{width:100%}.bnkb-top{flex-wrap:wrap;gap:8px}.bnkb-board{scroll-snap-type:x mandatory;gap:8px}.bnkb-col{flex:0 0 82%;width:82%;max-width:none}}
 @media (hover:none),(pointer:coarse){.bnkb-card-more{opacity:1;width:30px;height:30px}.bnkb-check{width:20px;height:20px}.bnkb-menu button{min-height:38px}}
 `
 
@@ -412,7 +413,7 @@ export default {
   id: 'community.kanban',
   name: 'Kanban',
   description: 'Full-width interactive Kanban board from a ```kanban block with drag-and-drop, checkboxes, inline card/column creation, tags, and [[links]].',
-  version: '2.0.2',
+  version: '2.0.3',
   apiVersion: 2,
 
   activate(ctx) {
@@ -594,6 +595,8 @@ export default {
           }
         }
 
+        const inner = el('div', 'bnkb-inner')
+
         let colAddBar = null
         if (board.title || tasks || editor) {
           const top = el('div', 'bnkb-top')
@@ -658,7 +661,7 @@ export default {
             right.append(editBtn)
           }
           top.append(right)
-          root.append(top)
+          inner.append(top)
         }
 
         const scroller = el('div', 'bnkb-board')
@@ -947,7 +950,8 @@ export default {
           scroller.append(colEl)
         })
 
-        root.append(scroller)
+        inner.append(scroller)
+        root.append(inner)
       }
 
       buildUI()
