@@ -1,212 +1,70 @@
-// Linked mentions for Blink Note.
-// A collapsible panel below the editor listing the notes that link to the open
-// note with [[wiki links]], each with the line that mentions it.
+// Linked Mentions 2.0 for Blink Note.
+// A quiet status-bar pill that opens a viewport-safe popover listing every note
+// linking to the active note via [[wiki links]], with highlighted context lines.
 
 const ID = 'community.linked-mentions'
 const VAULT_DEBOUNCE_MS = 700
 const PAGE = 25
-const MOBILE_QUERY = '(max-width: 720px), (pointer: coarse) and (max-height: 560px)'
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+const ICONS = {
+  backlink: ['M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71', 'M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'],
+  close: ['M18 6L6 18', 'M6 6l12 12'],
+}
+
+function svgIcon(name, size) {
+  const s = document.createElementNS(SVG_NS, 'svg')
+  s.setAttribute('viewBox', '0 0 24 24')
+  s.setAttribute('width', String(size || 14))
+  s.setAttribute('height', String(size || 14))
+  s.setAttribute('fill', 'none')
+  s.setAttribute('stroke', 'currentColor')
+  s.setAttribute('stroke-width', '1.85')
+  s.setAttribute('stroke-linecap', 'round')
+  s.setAttribute('stroke-linejoin', 'round')
+  s.setAttribute('aria-hidden', 'true')
+  s.setAttribute('focusable', 'false')
+  const paths = ICONS[name] || []
+  for (let i = 0; i < paths.length; i++) {
+    const p = document.createElementNS(SVG_NS, 'path')
+    p.setAttribute('d', paths[i])
+    s.appendChild(p)
+  }
+  return s
+}
 
 const CSS = `
-.blm-panel {
-  flex-shrink: 0;
-  box-sizing: border-box;
-  padding: 0 56px;
-  border-top: 1px solid var(--blinknote-border-soft);
-  background: var(--blinknote-bg);
-  font-family: var(--blinknote-font-ui);
-  color: var(--blinknote-text-secondary);
-  transition: opacity var(--blinknote-dur-slow, 240ms) ease;
-}
-.blm-panel[hidden] {
-  display: none;
-}
-.blinknote-typing .blm-panel {
-  opacity: 0.45;
-}
-.blinknote-typing .blm-panel:hover,
-.blinknote-typing .blm-panel:focus-within {
-  opacity: 1;
-}
-.blm-inner {
-  max-width: var(--blinknote-content-width, 680px);
-  margin: 0 auto;
-}
-.blm-header {
-  appearance: none;
-  -webkit-appearance: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 36px;
-  margin: 0;
-  padding: 0 4px;
-  border: 0;
-  border-radius: var(--blinknote-radius-xs);
-  background: transparent;
-  color: var(--blinknote-text-muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.blm-header:hover {
-  color: var(--blinknote-text);
-}
-.blm-header:focus-visible,
-.blm-entry:focus-visible,
-.blm-more:focus-visible {
-  outline: 2px solid var(--blinknote-accent);
-  outline-offset: -2px;
-}
-.blm-chevron {
-  display: inline-block;
-  width: 12px;
-  font-size: 14px;
-  line-height: 1;
-  text-align: center;
-  transform: rotate(90deg);
-  transition: transform var(--blinknote-dur-fast, 120ms) ease;
-}
-.blm-header[aria-expanded='false'] .blm-chevron {
-  transform: none;
-}
-.blm-label {
-  flex: 1;
-}
-.blm-count {
-  min-width: 20px;
-  padding: 1px 7px;
-  border-radius: var(--blinknote-radius-pill);
-  background: var(--blinknote-surface-subtle);
-  color: var(--blinknote-text-secondary);
-  font-size: 11px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-.blm-body {
-  max-height: 32vh;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  padding: 0 0 10px;
-}
-.blm-body[hidden] {
-  display: none;
-}
-.blm-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.blm-group {
-  margin: 0 0 4px;
-  padding: 0;
-}
-.blm-entry {
-  appearance: none;
-  -webkit-appearance: none;
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 40px;
-  margin: 0;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: var(--blinknote-radius-sm);
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.blm-entry:hover {
-  background: var(--blinknote-item-hover);
-}
-.blm-entry:active {
-  background: var(--blinknote-item-active);
-}
-.blm-title {
-  display: block;
-  overflow: hidden;
-  color: var(--blinknote-text);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.blm-meta {
-  margin-left: 6px;
-  color: var(--blinknote-text-faint);
-  font-size: 11px;
-  font-weight: 400;
-}
-.blm-excerpt {
-  display: block;
-  margin: 2px 0 0;
-  color: var(--blinknote-text-secondary);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 18px;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-}
-.blm-entry.blm-sub {
-  padding-top: 2px;
-}
-.blm-link {
-  padding: 0 2px;
-  border-radius: var(--blinknote-radius-xs);
-  background: var(--blinknote-accent-soft);
-  color: var(--blinknote-text);
-  font-weight: 600;
-}
-.blm-more {
-  appearance: none;
-  -webkit-appearance: none;
-  min-height: 36px;
-  margin: 2px 0 0;
-  padding: 0 8px;
-  border: 0;
-  border-radius: var(--blinknote-radius-sm);
-  background: transparent;
-  color: var(--blinknote-text-muted);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-.blm-more:hover {
-  color: var(--blinknote-text);
-  background: var(--blinknote-item-hover);
-}
-@media (max-width: 720px), (pointer: coarse) and (max-height: 560px) {
-  .blm-panel {
-    padding: 0 14px;
-  }
-  .blm-header {
-    min-height: 44px;
-  }
-  .blm-entry {
-    min-height: 44px;
-  }
-  .blm-more {
-    min-height: 44px;
-  }
-  .blm-body {
-    max-height: 36vh;
-  }
-  /* While typing on a phone the keyboard owns the space, as with the statusbar. */
-  .blm-panel[data-editing='true'] {
-    display: none;
-  }
-}
+.blm-pill{display:inline-flex;align-items:center;gap:5px;height:22px;margin-right:8px;padding:0 7px;border:0;border-radius:var(--blinknote-radius-pill);background:transparent;color:var(--blinknote-text-muted);font-family:var(--blinknote-font-ui);font-size:var(--blinknote-text-sm,12px);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color var(--blinknote-dur-fast,120ms) ease,color var(--blinknote-dur-fast,120ms) ease}
+.blm-pill[hidden]{display:none}
+.blm-pill:hover,.blm-pill[aria-expanded='true']{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
+.blm-pill:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}
+.blm-pill svg{flex-shrink:0;opacity:0.85}
+.blm-pop{position:fixed;z-index:var(--blinknote-z-floating,40);display:flex;flex-direction:column;width:min(380px,calc(100vw - 16px));max-height:min(440px,calc(100vh - 72px));border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface-elevated);box-shadow:var(--blinknote-shadow-md);font-family:var(--blinknote-font-ui);color:var(--blinknote-text);overflow:hidden;box-sizing:border-box}
+.blm-pop *,.blm-pop *::before,.blm-pop *::after{box-sizing:border-box}
+:where(.blm-pop button){appearance:none;-webkit-appearance:none;margin:0;border:0;background:transparent;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.blm-pop button:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:-2px}
+.blm-head{display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;border-bottom:1px solid var(--blinknote-border-soft);flex-shrink:0}
+.blm-head-title{font-size:13px;font-weight:600;color:var(--blinknote-text)}
+.blm-head-count{min-width:20px;padding:1px 7px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-surface-subtle);color:var(--blinknote-text-muted);font-size:11px;font-weight:500;line-height:16px;font-variant-numeric:tabular-nums;text-align:center}
+.blm-head-spacer{flex:1}
+.blm-close{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border-radius:var(--blinknote-radius-sm);color:var(--blinknote-text-muted);transition:background-color var(--blinknote-dur-fast,120ms) ease,color var(--blinknote-dur-fast,120ms) ease}
+.blm-close:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
+.blm-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px}
+.blm-list{margin:0;padding:0;list-style:none}
+.blm-group{margin:0 0 2px;padding:0}
+.blm-group+.blm-group{padding-top:2px;border-top:1px solid var(--blinknote-border-soft)}
+.blm-entry{display:block;width:100%;min-height:40px;padding:7px 8px;border-radius:var(--blinknote-radius-sm);text-align:left;transition:background-color var(--blinknote-dur-fast,120ms) ease}
+.blm-entry:hover{background:var(--blinknote-item-hover)}
+.blm-entry:active{background:var(--blinknote-item-active)}
+.blm-title{display:block;overflow:hidden;color:var(--blinknote-text);font-size:14px;font-weight:500;line-height:20px;text-overflow:ellipsis;white-space:nowrap}
+.blm-meta{margin-left:6px;color:var(--blinknote-text-faint);font-size:11px;font-weight:400}
+.blm-excerpt{display:block;margin-top:2px;color:var(--blinknote-text-secondary);font-size:12px;font-weight:400;line-height:18px;overflow-wrap:anywhere;word-break:break-word}
+.blm-entry.blm-sub{min-height:32px;padding-top:4px;padding-bottom:5px}
+.blm-link{padding:0 3px;border-radius:var(--blinknote-radius-xs);background:var(--blinknote-accent-soft);color:var(--blinknote-accent);font-weight:600}
+.blm-more{display:inline-flex;align-items:center;min-height:34px;margin-top:4px;padding:0 10px;border-radius:var(--blinknote-radius-sm);color:var(--blinknote-text-muted);font-size:12px;font-weight:500}
+.blm-more:hover{color:var(--blinknote-text);background:var(--blinknote-item-hover)}
+@media (max-width:480px){.blm-pill-word{display:none}}
+@media (hover:none),(pointer:coarse){.blm-entry{min-height:44px}.blm-more{min-height:44px}.blm-close{width:32px;height:32px}}
 `
 
 const norm = (s) => String(s || '').trim().toLowerCase()
@@ -242,101 +100,163 @@ export default {
   kind: 'plugin',
   id: ID,
   name: 'Linked Mentions',
-  description: 'Shows the notes that link to the open note below the editor, with the line that mentions it.',
-  version: '1.0.0',
+  description: 'Shows a quiet status-bar pill and popover listing every note that links to the open note with [[wiki links]].',
+  version: '2.0.0',
   apiVersion: 1,
 
   activate(ctx) {
     ctx.addStyle(CSS)
 
-    let collapsed = ctx.storage.get('collapsed') === '1'
     let disposed = false
-    ctx.onDispose(() => {
-      disposed = true
-    })
-
-    // ---- DOM ---------------------------------------------------------------
-
-    const panel = document.createElement('section')
-    panel.className = 'blm-panel'
-    panel.hidden = true
-    panel.setAttribute('aria-label', 'Linked mentions')
-    const inner = document.createElement('div')
-    inner.className = 'blm-inner'
-    const header = document.createElement('button')
-    header.type = 'button'
-    header.className = 'blm-header'
-    header.id = 'blm-header'
-    header.setAttribute('aria-controls', 'blm-body')
-    const chevron = document.createElement('span')
-    chevron.className = 'blm-chevron'
-    chevron.setAttribute('aria-hidden', 'true')
-    chevron.textContent = '\u203a'
-    const label = document.createElement('span')
-    label.className = 'blm-label'
-    label.textContent = 'Linked mentions'
-    const count = document.createElement('span')
-    count.className = 'blm-count'
-    header.append(chevron, label, count)
-    const body = document.createElement('div')
-    body.className = 'blm-body'
-    body.id = 'blm-body'
-    const list = document.createElement('ul')
-    list.className = 'blm-list'
-    body.append(list)
-    inner.append(header, body)
-    panel.append(inner)
-    ctx.registerEditorBanner('bottom', panel)
-
-    const applyCollapsed = () => {
-      header.setAttribute('aria-expanded', String(!collapsed))
-      body.hidden = collapsed
-    }
-    applyCollapsed()
-    header.addEventListener('click', () => {
-      collapsed = !collapsed
-      if (collapsed) ctx.storage.set('collapsed', '1')
-      else ctx.storage.remove('collapsed')
-      applyCollapsed()
-      if (!collapsed) renderList()
-    })
-
-    // Hide on phones while the editor has focus (the statusbar does the same).
-    const isMobile = () => {
-      try {
-        return !!(window.matchMedia && window.matchMedia(MOBILE_QUERY).matches)
-      } catch (e) {
-        return false
-      }
-    }
-    const syncEditing = () => {
-      const active = document.activeElement
-      const editing = !!(active && active.closest && active.closest('.blinknote-host'))
-      if (editing && isMobile()) panel.setAttribute('data-editing', 'true')
-      else panel.removeAttribute('data-editing')
-    }
-    const onFocusChange = () => {
-      // focusout fires before the next element takes focus.
-      ctx.setTimeout(syncEditing, 0)
-    }
-    document.addEventListener('focusin', onFocusChange)
-    document.addEventListener('focusout', onFocusChange)
-    ctx.onDispose(() => {
-      document.removeEventListener('focusin', onFocusChange)
-      document.removeEventListener('focusout', onFocusChange)
-    })
-
-    // ---- State -------------------------------------------------------------
-
+    let popOpen = false
     let noteId = ''
     let noteTitle = ''
     let groups = [] // [{ noteId, title, refs: BacklinkRef[] }]
+    let totalRefs = 0
     let sourceIds = new Set()
     let shown = PAGE
     let seq = 0
-    let pending = new Set() // note ids changed since the last vault check
+    let pending = new Set()
     let timer = null
     let checking = 0
+
+    // ---- Status-bar pill ---------------------------------------------------
+
+    const pill = document.createElement('button')
+    pill.type = 'button'
+    pill.className = 'blm-pill'
+    pill.hidden = true
+    pill.setAttribute('aria-haspopup', 'dialog')
+    pill.setAttribute('aria-expanded', 'false')
+    const pillCount = document.createElement('span')
+    const pillWord = document.createElement('span')
+    pillWord.className = 'blm-pill-word'
+    pill.append(svgIcon('backlink', 13), pillCount, pillWord)
+    ctx.registerStatusItem(pill)
+
+    // ---- Popover -----------------------------------------------------------
+
+    const pop = document.createElement('section')
+    pop.className = 'blm-pop'
+    pop.setAttribute('role', 'dialog')
+    pop.setAttribute('aria-label', 'Linked mentions')
+
+    const head = document.createElement('div')
+    head.className = 'blm-head'
+    const headTitle = document.createElement('span')
+    headTitle.className = 'blm-head-title'
+    headTitle.textContent = 'Linked mentions'
+    const headCount = document.createElement('span')
+    headCount.className = 'blm-head-count'
+    const spacer = document.createElement('span')
+    spacer.className = 'blm-head-spacer'
+    const closeBtn = document.createElement('button')
+    closeBtn.type = 'button'
+    closeBtn.className = 'blm-close'
+    closeBtn.title = 'Close'
+    closeBtn.setAttribute('aria-label', 'Close linked mentions')
+    closeBtn.appendChild(svgIcon('close', 14))
+    head.append(headTitle, headCount, spacer, closeBtn)
+
+    const body = document.createElement('div')
+    body.className = 'blm-body'
+    const list = document.createElement('ul')
+    list.className = 'blm-list'
+    body.append(list)
+    pop.append(head, body)
+
+    const positionPopover = () => {
+      if (!popOpen || !pop.isConnected) return
+      const vw = window.innerWidth || document.documentElement.clientWidth || 0
+      const vh = window.innerHeight || document.documentElement.clientHeight || 0
+      const w = pop.offsetWidth || Math.min(380, vw - 16)
+      const r = pill.isConnected && !pill.hidden ? pill.getBoundingClientRect() : null
+      let left
+      let bottom
+      if (r && r.width > 0 && r.height > 0) {
+        left = Math.round(r.left + r.width / 2 - w / 2)
+        bottom = Math.max(8, Math.round(vh - r.top + 8))
+      } else {
+        left = Math.round((vw - w) / 2)
+        bottom = 44
+      }
+      if (left + w > vw - 8) left = vw - 8 - w
+      if (left < 8) left = 8
+      pop.style.left = left + 'px'
+      pop.style.bottom = bottom + 'px'
+    }
+
+    const onOutside = (e) => {
+      if (!popOpen) return
+      const t = e.target
+      if (pop.contains(t) || pill.contains(t)) return
+      closePop()
+    }
+    const onKey = (e) => {
+      if (e.key === 'Escape' && popOpen) {
+        e.preventDefault()
+        e.stopPropagation()
+        closePop()
+        if (pill.isConnected && !pill.hidden) pill.focus()
+      }
+    }
+
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(positionPopover) : null
+
+    const closePop = () => {
+      if (!popOpen) return
+      popOpen = false
+      pill.setAttribute('aria-expanded', 'false')
+      if (ro) ro.disconnect()
+      if (pop.parentNode) pop.parentNode.removeChild(pop)
+      document.removeEventListener('pointerdown', onOutside, true)
+      document.removeEventListener('keydown', onKey, true)
+      window.removeEventListener('resize', positionPopover)
+    }
+
+    const openPop = () => {
+      if (!groups.length) return
+      if (popOpen) { positionPopover(); return }
+      popOpen = true
+      pill.setAttribute('aria-expanded', 'true')
+      renderList()
+      document.body.appendChild(pop)
+      positionPopover()
+      if (ro) ro.observe(pop)
+      document.addEventListener('pointerdown', onOutside, true)
+      document.addEventListener('keydown', onKey, true)
+      window.addEventListener('resize', positionPopover)
+      const first = list.querySelector('.blm-entry')
+      if (first) first.focus()
+    }
+
+    pill.addEventListener('click', () => {
+      if (popOpen) closePop()
+      else openPop()
+    })
+    closeBtn.addEventListener('click', () => {
+      closePop()
+      if (pill.isConnected && !pill.hidden) pill.focus()
+    })
+
+    ctx.onDispose(() => {
+      disposed = true
+      closePop()
+    })
+
+    // Command palette action when mentions exist
+    ctx.registerActions(() => {
+      if (!groups.length) return []
+      return [{
+        icon: 'note',
+        title: 'Show linked mentions',
+        keywords: 'backlinks references incoming links',
+        meta: groups.length + (groups.length === 1 ? ' note' : ' notes'),
+        run: () => openPop(),
+      }]
+    })
+
+    // ---- Rendering ---------------------------------------------------------
 
     const summaries = () => ctx.vault.listNotes() || []
     const titleOf = (id) => {
@@ -345,7 +265,8 @@ export default {
       return ''
     }
 
-    const open = (ref) => {
+    const openRef = (ref) => {
+      closePop()
       Promise.resolve()
         .then(() => ctx.vault.openNote(ref.noteId, { line: ref.line, col: ref.col }))
         .catch(() => ctx.toast('Could not open ' + (ref.title || 'that note')))
@@ -382,13 +303,13 @@ export default {
       }
       b.append(ex)
       b.setAttribute('aria-label', (ref.title || 'Untitled') + ', line ' + (ref.line + 1) + ': ' + String(ref.excerpt || ''))
-      b.addEventListener('click', () => open(ref))
+      b.addEventListener('click', () => openRef(ref))
       return b
     }
 
     function renderList() {
       list.textContent = ''
-      if (collapsed) return
+      headCount.textContent = String(groups.length)
       const limit = Math.min(groups.length, shown)
       for (let g = 0; g < limit; g++) {
         const group = groups[g]
@@ -410,7 +331,6 @@ export default {
           const first = shown
           shown += PAGE
           renderList()
-          // Keep keyboard users in place: focus the first newly shown note.
           const groupEls = list.querySelectorAll('.blm-group')
           const target = groupEls[first] && groupEls[first].querySelector('.blm-entry')
           if (target) target.focus()
@@ -418,6 +338,16 @@ export default {
         li.append(more)
         list.append(li)
       }
+      if (popOpen) positionPopover()
+    }
+
+    const clear = () => {
+      groups = []
+      totalRefs = 0
+      sourceIds = new Set()
+      pill.hidden = true
+      closePop()
+      list.textContent = ''
     }
 
     const render = (refs) => {
@@ -432,7 +362,6 @@ export default {
         }
         group.refs.push(ref)
       }
-      // Most recently edited sources first, as they are most likely to be relevant.
       const updated = new Map()
       const notes = summaries()
       for (let i = 0; i < notes.length; i++) updated.set(notes[i].id, notes[i].updatedAt || 0)
@@ -440,29 +369,22 @@ export default {
       groups.sort((a, b) => (updated.get(b.noteId) || 0) - (updated.get(a.noteId) || 0))
       for (let i = 0; i < groups.length; i++) groups[i].refs.sort((a, b) => a.line - b.line)
       sourceIds = new Set(byNote.keys())
+      totalRefs = refs.length
       if (!groups.length) {
-        panel.hidden = true
-        list.textContent = ''
+        clear()
         return
       }
-      const total = refs.length
-      count.textContent = String(groups.length)
-      header.setAttribute('aria-label', 'Linked mentions, ' + groups.length + (groups.length === 1 ? ' note' : ' notes') +
-        (total !== groups.length ? ', ' + total + ' mentions' : ''))
-      header.title = total === 1 ? '1 mention' : total + ' mentions in ' + groups.length + (groups.length === 1 ? ' note' : ' notes')
-      panel.hidden = false
-      renderList()
+      pillCount.textContent = String(groups.length)
+      pillWord.textContent = groups.length === 1 ? 'mention' : 'mentions'
+      const summary = totalRefs === 1
+        ? '1 linked mention'
+        : totalRefs + ' mentions in ' + groups.length + (groups.length === 1 ? ' note' : ' notes')
+      pill.title = summary
+      pill.setAttribute('aria-label', summary)
+      pill.hidden = false
+      if (popOpen) renderList()
     }
 
-    const clear = () => {
-      groups = []
-      sourceIds = new Set()
-      panel.hidden = true
-      list.textContent = ''
-    }
-
-    // Each request carries a sequence number; a slower answer for a note the user
-    // already left is dropped.
     const refresh = () => {
       const id = ctx.vault.getActiveNoteId()
       const token = ++seq
@@ -486,7 +408,6 @@ export default {
       if (id !== noteId) {
         noteId = id
         shown = PAGE
-        // Never show another note's mentions while the new ones load.
         clear()
         pending.clear()
       }
@@ -498,8 +419,6 @@ export default {
 
     // ---- Vault changes (debounced, and only when relevant) -----------------
 
-    // Does this note's content link to the open note? Same matching as the host,
-    // on one note only, so the full getBacklinks scan runs only when it will matter.
     const linksHere = (content) => {
       if (typeof content !== 'string' || content.indexOf('[[') < 0) return false
       const wantTitle = norm(noteTitle)
@@ -520,7 +439,6 @@ export default {
       const forNote = noteId
       const run = ++checking
       if (!forNote) return
-      // The open note itself only matters if its title changed.
       const ownTitle = titleOf(forNote)
       if (ids.indexOf(forNote) >= 0 && ownTitle && ownTitle !== noteTitle) {
         noteTitle = ownTitle
@@ -528,7 +446,6 @@ export default {
         return
       }
       const others = ids.filter((id) => id !== forNote)
-      // A known source changed or vanished: its mention may be gone or edited.
       for (let i = 0; i < others.length; i++) {
         if (sourceIds.has(others[i])) {
           refresh()
@@ -536,7 +453,6 @@ export default {
         }
       }
       if (!others.length) return
-      // Otherwise read the changed notes and refresh only if one now mentions us.
       let index = 0
       const next = () => {
         if (disposed || run !== checking || forNote !== noteId || index >= others.length) return
@@ -554,16 +470,13 @@ export default {
 
     ctx.onVaultChange((event) => {
       if (!event || !event.noteId || !noteId) return
-      // Deleting a note that never linked here changes nothing.
       if (event.type === 'delete' && !sourceIds.has(event.noteId)) return
-      // Saves of the open note happen while typing; they only matter on a rename.
       if (event.noteId === noteId && titleOf(noteId) === noteTitle) return
       pending.add(event.noteId)
       if (timer) timer()
       timer = ctx.setTimeout(flush, VAULT_DEBOUNCE_MS)
     })
 
-    // Plugins can load after the first note opened, so start with the current one.
     show(ctx.vault.getActiveNoteId())
   },
 }

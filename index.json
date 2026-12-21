@@ -77,8 +77,8 @@
       "id": "community.linked-mentions",
       "name": "Linked Mentions",
       "author": "Blink Note",
-      "description": "Shows the notes that link to the open note below the editor, with the line that mentions it.",
-      "version": "1.0.0",
+      "description": "Shows a quiet status-bar pill and popover listing every note that links to the open note with [[wiki links]].",
+      "version": "2.0.0",
       "apiVersion": 1,
       "tags": [
         "backlinks",
@@ -88,7 +88,7 @@
       ],
       "path": "plugins/community.linked-mentions/plugin.js",
       "readme": "plugins/community.linked-mentions/README.md",
-      "sha256": "de9ec4db5e0634c1a89cf00bbf86a9c5b888191b5b72617386b57857ad4da05f"
+      "sha256": "a7787722f9cd54899f6daba336a611aad376dc4bca019dcadf9960a0239dce3b"
     },
     {
       "id": "community.pomodoro",
