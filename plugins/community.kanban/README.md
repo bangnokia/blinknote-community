@@ -31,6 +31,9 @@ Turn a plain Markdown ` ```kanban ` code block into a full-width, interactive Ka
 
 ## Changelog
 
+### 2.0.5
+- Fixed vertical alignment of card and subtask checkboxes with the first line of text (and touch-screen sizing).
+
 ### 2.0.4
 - Removed the `X of Y done` summary text from the board header for a cleaner look.
 

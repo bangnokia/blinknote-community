@@ -323,7 +323,7 @@ const CSS = `
 .blinknote-diagram:has(.bnkb){max-width:none;overflow:visible}
 .bnkb{box-sizing:border-box;white-space:normal;font-family:var(--blinknote-font-ui);color:var(--blinknote-text);line-height:1.45;-webkit-user-select:none;user-select:none}
 .bnkb *,.bnkb *::before,.bnkb *::after{box-sizing:border-box}
-.bnkb button{appearance:none;-webkit-appearance:none;margin:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:where(.bnkb button){appearance:none;-webkit-appearance:none;margin:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bnkb button:focus-visible,.bnkb input:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}
 .bnkb-inner{width:fit-content;max-width:100%;margin:0 auto}
 .bnkb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px;min-height:22px}
@@ -404,7 +404,7 @@ const CSS = `
 .bnkb-empty-text{margin-top:4px;font-size:13px;color:var(--blinknote-text-muted)}
 .bnkb-empty-hint{margin-top:8px;font-size:12px;color:var(--blinknote-text-faint)}
 @media (max-width:600px){.bnkb-inner{width:100%}.bnkb-top{flex-wrap:wrap;gap:8px}.bnkb-board{scroll-snap-type:x mandatory;gap:8px}.bnkb-col{flex:0 0 82%;width:82%;max-width:none}}
-@media (hover:none),(pointer:coarse){.bnkb-card-more{opacity:1;width:30px;height:30px}.bnkb-check{width:20px;height:20px}.bnkb-menu button{min-height:38px}}
+@media (hover:none),(pointer:coarse){.bnkb-card-more{opacity:1;width:30px;height:30px}.bnkb-check{width:20px;height:20px;margin-top:0}.bnkb-sub .bnkb-check{width:16px;height:16px;margin-top:1px}.bnkb-menu button{min-height:38px}}
 `
 
 export default {
@@ -412,7 +412,7 @@ export default {
   id: 'community.kanban',
   name: 'Kanban',
   description: 'Full-width interactive Kanban board from a ```kanban block with drag-and-drop, checkboxes, inline card/column creation, tags, and [[links]].',
-  version: '2.0.4',
+  version: '2.0.5',
   apiVersion: 2,
 
   activate(ctx) {
