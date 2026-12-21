@@ -359,7 +359,8 @@ function render(host, source, editor) {
 // Styles. Only theme tokens; calm, and comfortable on a phone.
 
 const CSS = `
-.bnkb { white-space: normal; font-family: var(--blinknote-font-ui); color: var(--blinknote-text); line-height: 1.45; -webkit-user-select: none; user-select: none; }
+.blinknote-diagram:has(.bnkb){max-width:none;overflow:visible}
+.bnkb { box-sizing: border-box; white-space: normal; font-family: var(--blinknote-font-ui); color: var(--blinknote-text); line-height: 1.45; -webkit-user-select: none; user-select: none; }
 .bnkb .bnkb-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 8px; min-height: 18px; }
 .bnkb .bnkb-title { font-family: var(--blinknote-font-heading); font-size: 15px; font-weight: 600; color: var(--blinknote-text); min-width: 0; overflow-wrap: anywhere; }
 .bnkb .bnkb-top-meta { display: flex; align-items: baseline; gap: 10px; flex-shrink: 0; font-size: 12px; color: var(--blinknote-text-muted); }
@@ -373,7 +374,7 @@ const CSS = `
   .bnkb .bnkb-hint-touch { display: inline; }
 }
 .bnkb .bnkb-board { display: flex; align-items: flex-start; gap: 10px; overflow-x: auto; overflow-y: hidden; padding: 2px 2px 10px; scroll-snap-type: x proximity; scroll-padding: 0 2px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
-.bnkb .bnkb-col { flex: 0 0 256px; min-width: 0; box-sizing: border-box; scroll-snap-align: start; background: var(--blinknote-surface); border: 1px solid var(--blinknote-border-soft); border-radius: var(--blinknote-radius-lg); padding: 10px 8px 8px; }
+.bnkb .bnkb-col { flex: 1 0 248px; max-width: 320px; min-width: 0; box-sizing: border-box; scroll-snap-align: start; background: var(--blinknote-surface); border: 1px solid var(--blinknote-border-soft); border-radius: var(--blinknote-radius-lg); padding: 10px 8px 8px; }
 .bnkb .bnkb-col-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 8px; }
 .bnkb .bnkb-col-title { margin: 0; font-family: var(--blinknote-font-ui); font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--blinknote-text-secondary); min-width: 0; overflow-wrap: anywhere; }
 .bnkb .bnkb-count { flex-shrink: 0; min-width: 20px; padding: 1px 7px; box-sizing: border-box; text-align: center; border-radius: var(--blinknote-radius-pill); background: var(--blinknote-surface-subtle); color: var(--blinknote-text-muted); font-size: 11px; font-weight: 500; line-height: 16px; font-variant-numeric: tabular-nums; }
@@ -416,7 +417,7 @@ const CSS = `
 .bnkb .bnkb-empty-hint { margin-top: 8px; font-size: 12px; color: var(--blinknote-text-faint); }
 @media (max-width: 600px) {
   .bnkb .bnkb-board { scroll-snap-type: x mandatory; gap: 8px; }
-  .bnkb .bnkb-col { flex-basis: 80%; }
+  .bnkb .bnkb-col { flex: 0 0 80%; max-width: none; }
 }
 `
 
@@ -425,7 +426,7 @@ export default {
   id: 'community.kanban',
   name: 'Kanban',
   description: 'Turn a ```kanban block of ## columns and - [ ] cards into a calm board with tags, due dates and [[links]]. Type /kanban.',
-  version: '1.0.0',
+  version: '1.1.0',
   apiVersion: 1,
 
   activate(ctx) {
@@ -434,6 +435,37 @@ export default {
     ctx.registerCodeBlockRenderer('kanban', (host, source, context) => {
       const editor = Boolean(context && context.editor)
       const root = render(host, source, editor)
+
+      // Break out of the narrow reading column (.blinknote-page) to use the full
+      // available canvas width, so multi-column boards breathe without cramping.
+      const fitFullWidth = () => {
+        const container = host.closest('.blinknote-canvas-scroll') || host.closest('.blinknote-preview')
+        if (!container || !host.isConnected) {
+          root.style.width = ''
+          root.style.marginLeft = ''
+          return
+        }
+        const cr = container.getBoundingClientRect()
+        const hr = host.getBoundingClientRect()
+        if (cr.width <= 0 || hr.width <= 0) return
+        const pad = cr.width <= 600 ? 12 : 28
+        const targetW = Math.max(hr.width, Math.round(cr.width - pad * 2))
+        if (targetW <= hr.width + 2) {
+          root.style.width = ''
+          root.style.marginLeft = ''
+          return
+        }
+        const shift = Math.round(cr.left + pad - hr.left)
+        root.style.width = targetW + 'px'
+        root.style.marginLeft = shift + 'px'
+      }
+      const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fitFullWidth) : null
+      const scrollHost = host.closest('.blinknote-canvas-scroll') || host.closest('.blinknote-preview')
+      if (ro && scrollHost) ro.observe(scrollHost)
+      if (ro) ro.observe(host)
+      window.addEventListener('resize', fitFullWidth)
+      requestAnimationFrame(fitFullWidth)
+
       // Links open notes. Keep their presses away from the editor so a tap on a
       // link does not first move the caret into the fence and unmount the board.
       const isLink = (target) => target && target.closest && target.closest('.bnkb-link')
@@ -463,6 +495,8 @@ export default {
       root.addEventListener('pointerup', onPress)
       root.addEventListener('click', onClick)
       return () => {
+        if (ro) ro.disconnect()
+        window.removeEventListener('resize', fitFullWidth)
         root.removeEventListener('mousedown', onPress)
         root.removeEventListener('pointerdown', onPress)
         root.removeEventListener('pointerup', onPress)

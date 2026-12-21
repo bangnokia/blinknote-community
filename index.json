@@ -60,7 +60,7 @@
       "name": "Kanban",
       "author": "Blink Note",
       "description": "Turn a kanban code block of ## columns and - [ ] cards into a calm board with tags, due dates and links. Type /kanban.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "apiVersion": 1,
       "tags": [
         "productivity",
@@ -70,7 +70,7 @@
       ],
       "path": "plugins/community.kanban/plugin.js",
       "readme": "plugins/community.kanban/README.md",
-      "sha256": "b36cc3b4d2c7dd347d76021b6c8acc9e2d75e2be33a945aad4daabba51cb8504"
+      "sha256": "48e4b1f929db663fd249046d2da4a535e6e4171bbe95cce233dd190bc2920178"
     },
     {
       "id": "community.linked-mentions",
