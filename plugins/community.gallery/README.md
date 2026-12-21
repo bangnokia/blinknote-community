@@ -21,5 +21,9 @@ Turn a plain Markdown ` ```gallery ` block into an editorial horizontal photo st
 
 ## Changelog
 
+### 1.1.0
+- Added a **Manage** button in the gallery header (same borderless style as Kanban) opening a thumbnail grid modal to drag-to-reorder, add more photos, or remove photos.
+- Removed overlay remove buttons from the reading strip so photos stay completely clean.
+
 ### 1.0.0
 - Initial release.

@@ -59,8 +59,8 @@
       "id": "community.gallery",
       "name": "Gallery",
       "author": "Blink Note",
-      "description": "Horizontal square-cropped photo strip from a ```gallery block with drag-and-drop uploads and full-screen lightbox.",
-      "version": "1.0.0",
+      "description": "Horizontal square-cropped photo strip from a ```gallery block with drag-to-reorder management and full-screen lightbox.",
+      "version": "1.1.0",
       "apiVersion": 1,
       "tags": [
         "images",
@@ -71,7 +71,7 @@
       ],
       "path": "plugins/community.gallery/plugin.js",
       "readme": "plugins/community.gallery/README.md",
-      "sha256": "9a8520a4784cc56c9253f1b0e2849c32931abcc0e827cfd1b881c88dd0a9e6eb"
+      "sha256": "0d184695466a10c29632e83b76fd8c5890617293e72a1eb292da775b37290abc"
     },
     {
       "id": "community.kanban",

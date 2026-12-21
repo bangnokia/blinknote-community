@@ -1,7 +1,8 @@
-// Gallery 1.0 for Blink Note.
+// Gallery 1.1 for Blink Note.
 // Renders a ```gallery block as an editorial horizontal strip of square-cropped
-// photos that aligns with the note's left margin and bleeds to the right edge
-// of the canvas. Plain Markdown `![alt](src)` lines remain the source of truth.
+// photos aligned with the note's left margin and bleeding to the right edge of
+// the canvas. Includes a Manage modal for drag-to-reorder, adding, and removing
+// photos while keeping plain Markdown `![alt](src)` lines as the source of truth.
 
 const ID = 'community.gallery'
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -9,6 +10,7 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
 const ICONS = {
   plus: ['M12 5v14', 'M5 12h14'],
   image: ['M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5z', 'M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z', 'M21 15l-5-5L5 21'],
+  manage: ['M4 6h16', 'M4 12h16', 'M4 18h10'],
   code: ['M16 18l6-6-6-6', 'M8 6l-6 6 6 6'],
   close: ['M18 6L6 18', 'M6 6l12 12'],
   left: ['M15 18l-6-6 6-6'],
@@ -128,19 +130,18 @@ const CSS = `
 .bngal-open{display:block;width:100%;height:100%;padding:0}
 .bngal-img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 220ms ease}
 .bngal-tile:hover .bngal-img{transform:scale(1.015)}
-.bngal-rm{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border-radius:var(--blinknote-radius-pill);background:rgba(0,0,0,0.58);color:#fff;opacity:0;transition:opacity var(--blinknote-dur-fast,120ms) ease,background-color var(--blinknote-dur-fast,120ms) ease}
-.bngal-tile:hover .bngal-rm,.bngal-tile:focus-within .bngal-rm{opacity:1}
-.bngal-rm:hover{background:rgba(0,0,0,0.8)}
 .bngal-drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:140px;padding:20px 16px;border:1px dashed var(--blinknote-border-strong);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface);color:var(--blinknote-text-muted);text-align:center;transition:border-color var(--blinknote-dur-fast,120ms) ease,background-color var(--blinknote-dur-fast,120ms) ease}
 .bngal-drop:hover,.bngal.is-drag-over .bngal-drop{border-color:var(--blinknote-accent);background:var(--blinknote-accent-soft);color:var(--blinknote-text)}
 .bngal-drop-title{font-size:14px;font-weight:500;color:var(--blinknote-text)}
 .bngal-drop-sub{font-size:12px;color:var(--blinknote-text-muted)}
-.bngal-url-bar{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.bngal-url-bar{display:flex;align-items:center;gap:6px;margin-top:8px}
 .bngal-url-input{flex:1;min-width:0;padding:6px 10px;border:1px solid var(--blinknote-border-strong);border-radius:var(--blinknote-radius-md);background:var(--blinknote-surface-elevated);color:var(--blinknote-text);font-family:inherit;font-size:13px;line-height:1.4;user-select:text;-webkit-user-select:text}
 .bngal-url-input::placeholder{color:var(--blinknote-text-faint)}
-.bngal-btn-pri{height:28px;padding:0 10px;border-radius:var(--blinknote-radius-sm);background:var(--blinknote-accent);color:var(--blinknote-on-accent);font-size:12px;font-weight:500}
-.bngal-btn-sec{height:28px;padding:0 8px;border-radius:var(--blinknote-radius-sm);color:var(--blinknote-text-muted);font-size:12px;font-weight:500}
+.bngal-btn-pri{height:28px;padding:0 12px;border-radius:var(--blinknote-radius-sm);background:var(--blinknote-accent);color:var(--blinknote-on-accent);font-size:12px;font-weight:500}
+.bngal-btn-pri:hover{background:var(--blinknote-accent-hover)}
+.bngal-btn-sec{height:28px;padding:0 10px;border-radius:var(--blinknote-radius-sm);color:var(--blinknote-text-muted);font-size:12px;font-weight:500}
 .bngal-btn-sec:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
+/* Lightbox */
 .bngal-lb{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff;font-family:var(--blinknote-font-ui)}
 .bngal-lb::backdrop{background:rgba(0,0,0,0.88)}
 .bngal-lb[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -157,16 +158,45 @@ const CSS = `
 .bngal-lb-foot{position:fixed;left:16px;right:16px;bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:rgba(255,255,255,0.82);pointer-events:none}
 .bngal-lb-cap{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72vw}
 .bngal-lb-idx{font-variant-numeric:tabular-nums;color:rgba(255,255,255,0.58)}
-@media (max-width:600px){.bngal-strip{gap:8px;padding-right:16px;scroll-snap-type:x mandatory}.bngal-tile{flex:0 0 74%;width:74%}.bngal-lb-stage{padding:48px 12px 52px}.bngal-lb-nav{width:34px;height:34px}}
-@media (hover:none),(pointer:coarse){.bngal-head{opacity:1}.bngal-rm{opacity:0.9;width:28px;height:28px}}
+/* Manage modal */
+.bngal-mgr{width:min(560px,calc(100vw - 24px));max-height:min(620px,calc(100vh - 48px));padding:0;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface-elevated);color:var(--blinknote-text);box-shadow:var(--blinknote-shadow-md);font-family:var(--blinknote-font-ui);overflow:hidden}
+.bngal-mgr::backdrop{background:rgba(0,0,0,0.45)}
+.bngal-mgr[open]{display:flex;flex-direction:column}
+.bngal-mgr *,.bngal-mgr *::before,.bngal-mgr *::after{box-sizing:border-box}
+:where(.bngal-mgr button){appearance:none;-webkit-appearance:none;margin:0;border:0;background:transparent;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bngal-mgr button:focus-visible,.bngal-mgr input:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}
+.bngal-mgr-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--blinknote-border-soft);flex-shrink:0}
+.bngal-mgr-title{font-size:14px;font-weight:600;color:var(--blinknote-text)}
+.bngal-mgr-count{font-size:12px;font-weight:500;color:var(--blinknote-text-faint);font-variant-numeric:tabular-nums}
+.bngal-mgr-spacer{flex:1}
+.bngal-mgr-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:14px;transition:background-color var(--blinknote-dur-fast,120ms) ease}
+.bngal-mgr.is-drag-over .bngal-mgr-body{background:var(--blinknote-accent-soft)}
+.bngal-mgr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.bngal-mgr-item{position:relative;aspect-ratio:1/1;border-radius:var(--blinknote-radius-sm);overflow:hidden;background:var(--blinknote-surface-subtle);cursor:grab;border:2px solid transparent;transition:opacity var(--blinknote-dur-fast,120ms) ease,border-color var(--blinknote-dur-fast,120ms) ease}
+.bngal-mgr-item:active{cursor:grabbing}
+.bngal-mgr-item.is-dragging{opacity:0.35}
+.bngal-mgr-item.is-over{border-color:var(--blinknote-accent)}
+.bngal-mgr-item img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.bngal-mgr-idx{position:absolute;left:5px;bottom:5px;min-width:18px;padding:0 5px;height:18px;line-height:18px;text-align:center;border-radius:var(--blinknote-radius-pill);background:rgba(0,0,0,0.62);color:#fff;font-size:11px;font-weight:500;font-variant-numeric:tabular-nums}
+.bngal-mgr-ctrl{position:absolute;top:5px;right:5px;display:flex;align-items:center;gap:3px;opacity:0;transition:opacity var(--blinknote-dur-fast,120ms) ease}
+.bngal-mgr-item:hover .bngal-mgr-ctrl,.bngal-mgr-item:focus-within .bngal-mgr-ctrl{opacity:1}
+.bngal-mgr-ic{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border-radius:var(--blinknote-radius-pill);background:rgba(0,0,0,0.62);color:#fff}
+.bngal-mgr-ic:hover{background:rgba(0,0,0,0.85)}
+.bngal-mgr-add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:1/1;border:1px dashed var(--blinknote-border-strong);border-radius:var(--blinknote-radius-sm);color:var(--blinknote-text-muted);font-size:12px;font-weight:500;transition:border-color var(--blinknote-dur-fast,120ms) ease,color var(--blinknote-dur-fast,120ms) ease,background-color var(--blinknote-dur-fast,120ms) ease}
+.bngal-mgr-add:hover{border-color:var(--blinknote-accent);color:var(--blinknote-text);background:var(--blinknote-item-hover)}
+.bngal-mgr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--blinknote-border-soft);flex-shrink:0}
+.bngal-mgr-hint{font-size:12px;color:var(--blinknote-text-faint)}
+.bngal-mgr-acts{display:flex;align-items:center;gap:6px}
+@media (max-width:600px){.bngal-strip{gap:8px;padding-right:16px;scroll-snap-type:x mandatory}.bngal-tile{flex:0 0 74%;width:74%}.bngal-lb-stage{padding:48px 12px 52px}.bngal-lb-nav{width:34px;height:34px}.bngal-mgr-hint{display:none}}
+@media (hover:none),(pointer:coarse){.bngal-head{opacity:1}.bngal-mgr-ctrl{opacity:1}.bngal-mgr-ic{width:26px;height:26px}}
 `
 
 export default {
   kind: 'plugin',
   id: ID,
   name: 'Gallery',
-  description: 'Horizontal square-cropped photo strip from a ```gallery block with drag-and-drop uploads and full-screen lightbox.',
-  version: '1.0.0',
+  description: 'Horizontal square-cropped photo strip from a ```gallery block with drag-to-reorder management and full-screen lightbox.',
+  version: '1.1.0',
   apiVersion: 1,
 
   activate(ctx) {
@@ -197,6 +227,25 @@ export default {
           if (img.dataset.bngalPending === src) img.src = url
         })
         .catch(() => {})
+    }
+
+    const saveImageFiles = async (fileList) => {
+      const files = Array.from(fileList || []).filter((f) => f && (!f.type || f.type.indexOf('image/') === 0))
+      if (!files.length) return []
+      if (!canSaveAsset) {
+        ctx.toast('Update Blink Note to upload local photos, or paste an image URL.')
+        return []
+      }
+      const entries = []
+      for (let i = 0; i < files.length; i++) {
+        try {
+          const path = await ctx.vault.saveAsset(files[i], files[i].name)
+          if (path) entries.push({ alt: cleanAltFromFilename(files[i].name), src: path })
+        } catch (err) {
+          ctx.toast('Could not save ' + (files[i].name || 'image'))
+        }
+      }
+      return entries
     }
 
     // ---- Shared full-screen lightbox ---------------------------------------
@@ -295,10 +344,239 @@ export default {
       }
     }
     window.addEventListener('popstate', onPopState)
+
+    // ---- Shared Manage Gallery modal ---------------------------------------
+
+    const mgr = el('dialog', 'bngal-mgr')
+    mgr.setAttribute('aria-label', 'Manage gallery')
+    let mgrDraft = []
+    let mgrOnSave = null
+    let mgrDragIdx = -1
+
+    const mgrFileInput = el('input')
+    mgrFileInput.type = 'file'
+    mgrFileInput.accept = 'image/*'
+    mgrFileInput.multiple = true
+    mgrFileInput.hidden = true
+
+    const mgrHead = el('div', 'bngal-mgr-head')
+    const mgrTitle = el('span', 'bngal-mgr-title', 'Manage gallery')
+    const mgrCount = el('span', 'bngal-mgr-count')
+    const mgrSpacer = el('span', 'bngal-mgr-spacer')
+    const mgrClose = el('button', 'bngal-act')
+    mgrClose.type = 'button'
+    mgrClose.setAttribute('aria-label', 'Close')
+    mgrClose.append(svgIcon('close', 14, 2))
+    mgrHead.append(mgrTitle, mgrCount, mgrSpacer, mgrClose)
+
+    const mgrBody = el('div', 'bngal-mgr-body')
+    const mgrGrid = el('div', 'bngal-mgr-grid')
+    const mgrUrlSlot = el('div')
+    mgrBody.append(mgrGrid, mgrUrlSlot)
+
+    const mgrFoot = el('div', 'bngal-mgr-foot')
+    const mgrHint = el('span', 'bngal-mgr-hint', 'Drag photos to reorder · Drop files to add')
+    const mgrActs = el('div', 'bngal-mgr-acts')
+    const mgrCancel = el('button', 'bngal-btn-sec', 'Cancel')
+    mgrCancel.type = 'button'
+    const mgrSave = el('button', 'bngal-btn-pri', 'Done')
+    mgrSave.type = 'button'
+    mgrActs.append(mgrCancel, mgrSave)
+    mgrFoot.append(mgrHint, mgrActs)
+
+    mgr.append(mgrFileInput, mgrHead, mgrBody, mgrFoot)
+
+    const renderMgrGrid = () => {
+      mgrGrid.textContent = ''
+      mgrCount.textContent = String(mgrDraft.length)
+      mgrDraft.forEach((item, idx) => {
+        const card = el('div', 'bngal-mgr-item')
+        card.draggable = true
+        const img = el('img')
+        img.alt = item.alt || ''
+        img.decoding = 'async'
+        resolveSrc(item.src, img)
+        card.append(img, el('span', 'bngal-mgr-idx', String(idx + 1)))
+
+        const ctrl = el('div', 'bngal-mgr-ctrl')
+        if (idx > 0) {
+          const mvL = el('button', 'bngal-mgr-ic')
+          mvL.type = 'button'
+          mvL.title = 'Move left'
+          mvL.setAttribute('aria-label', 'Move left')
+          mvL.append(svgIcon('left', 12, 2.2))
+          mvL.addEventListener('click', (e) => {
+            e.stopPropagation()
+            const tmp = mgrDraft[idx - 1]
+            mgrDraft[idx - 1] = mgrDraft[idx]
+            mgrDraft[idx] = tmp
+            renderMgrGrid()
+          })
+          ctrl.append(mvL)
+        }
+        if (idx < mgrDraft.length - 1) {
+          const mvR = el('button', 'bngal-mgr-ic')
+          mvR.type = 'button'
+          mvR.title = 'Move right'
+          mvR.setAttribute('aria-label', 'Move right')
+          mvR.append(svgIcon('right', 12, 2.2))
+          mvR.addEventListener('click', (e) => {
+            e.stopPropagation()
+            const tmp = mgrDraft[idx + 1]
+            mgrDraft[idx + 1] = mgrDraft[idx]
+            mgrDraft[idx] = tmp
+            renderMgrGrid()
+          })
+          ctrl.append(mvR)
+        }
+        const rm = el('button', 'bngal-mgr-ic')
+        rm.type = 'button'
+        rm.title = 'Remove'
+        rm.setAttribute('aria-label', 'Remove photo')
+        rm.append(svgIcon('close', 11, 2.3))
+        rm.addEventListener('click', (e) => {
+          e.stopPropagation()
+          mgrDraft.splice(idx, 1)
+          renderMgrGrid()
+        })
+        ctrl.append(rm)
+        card.append(ctrl)
+
+        card.addEventListener('dragstart', (e) => {
+          mgrDragIdx = idx
+          card.classList.add('is-dragging')
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move'
+            e.dataTransfer.setData('text/plain', String(idx))
+          }
+        })
+        card.addEventListener('dragend', () => {
+          mgrDragIdx = -1
+          card.classList.remove('is-dragging')
+          mgrGrid.querySelectorAll('.is-over').forEach((n) => n.classList.remove('is-over'))
+        })
+        card.addEventListener('dragover', (e) => {
+          if (mgrDragIdx < 0 || mgrDragIdx === idx) return
+          e.preventDefault()
+          e.stopPropagation()
+          mgrGrid.querySelectorAll('.is-over').forEach((n) => n.classList.remove('is-over'))
+          card.classList.add('is-over')
+        })
+        card.addEventListener('drop', (e) => {
+          if (mgrDragIdx < 0 || mgrDragIdx === idx) return
+          e.preventDefault()
+          e.stopPropagation()
+          const [moved] = mgrDraft.splice(mgrDragIdx, 1)
+          mgrDraft.splice(idx, 0, moved)
+          mgrDragIdx = -1
+          renderMgrGrid()
+        })
+
+        mgrGrid.append(card)
+      })
+
+      const addTile = el('button', 'bngal-mgr-add')
+      addTile.type = 'button'
+      addTile.append(svgIcon('plus', 18, 1.9), el('span', '', 'Add photos'))
+      addTile.addEventListener('click', () => {
+        if (canSaveAsset) {
+          mgrFileInput.click()
+        } else {
+          if (mgrUrlSlot.childElementCount) { mgrUrlSlot.textContent = ''; return }
+          const form = el('form', 'bngal-url-bar')
+          const input = el('input', 'bngal-url-input')
+          input.type = 'url'
+          input.placeholder = 'Paste image URL'
+          const okBtn = el('button', 'bngal-btn-pri', 'Add')
+          okBtn.type = 'submit'
+          form.addEventListener('submit', (ev) => {
+            ev.preventDefault()
+            const val = input.value.trim()
+            if (!isAllowedSrc(val)) { ctx.toast('Enter a valid image URL'); return }
+            mgrDraft.push({ alt: '', src: val })
+            mgrUrlSlot.textContent = ''
+            renderMgrGrid()
+          })
+          form.append(input, okBtn)
+          mgrUrlSlot.append(form)
+          input.focus()
+        }
+      })
+      mgrGrid.append(addTile)
+    }
+
+    mgrFileInput.addEventListener('change', async () => {
+      if (!mgrFileInput.files || !mgrFileInput.files.length) return
+      const added = await saveImageFiles(mgrFileInput.files)
+      mgrFileInput.value = ''
+      if (added.length) {
+        mgrDraft.push(...added)
+        renderMgrGrid()
+      }
+    })
+
+    let mgrFileDragDepth = 0
+    const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0
+    mgr.addEventListener('dragenter', (e) => {
+      if (mgrDragIdx >= 0 || !hasFiles(e)) return
+      e.preventDefault()
+      mgrFileDragDepth++
+      mgr.classList.add('is-drag-over')
+    })
+    mgr.addEventListener('dragover', (e) => {
+      if (mgrDragIdx >= 0 || !hasFiles(e)) return
+      e.preventDefault()
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy'
+    })
+    mgr.addEventListener('dragleave', (e) => {
+      if (mgrDragIdx >= 0 || !hasFiles(e)) return
+      mgrFileDragDepth = Math.max(0, mgrFileDragDepth - 1)
+      if (mgrFileDragDepth === 0) mgr.classList.remove('is-drag-over')
+    })
+    mgr.addEventListener('drop', async (e) => {
+      if (mgrDragIdx >= 0 || !hasFiles(e)) return
+      e.preventDefault()
+      mgrFileDragDepth = 0
+      mgr.classList.remove('is-drag-over')
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        const added = await saveImageFiles(e.dataTransfer.files)
+        if (added.length) {
+          mgrDraft.push(...added)
+          renderMgrGrid()
+        }
+      }
+    })
+
+    mgrClose.addEventListener('click', () => mgr.close())
+    mgrCancel.addEventListener('click', () => mgr.close())
+    mgr.addEventListener('click', (e) => { if (e.target === mgr) mgr.close() })
+    mgrSave.addEventListener('click', async () => {
+      const fn = mgrOnSave
+      const next = mgrDraft.map((it) => ({ alt: it.alt, src: it.src }))
+      mgrSave.disabled = true
+      try {
+        if (fn) await fn(next)
+        mgr.close()
+      } finally {
+        mgrSave.disabled = false
+      }
+    })
+
+    const openManager = (items, onSave) => {
+      mgrDraft = items.map((it) => ({ alt: it.alt, src: it.src }))
+      mgrOnSave = onSave
+      mgrUrlSlot.textContent = ''
+      renderMgrGrid()
+      if (!mgr.isConnected) document.body.appendChild(mgr)
+      if (!mgr.open && typeof mgr.showModal === 'function') mgr.showModal()
+    }
+
     ctx.onDispose(() => {
       window.removeEventListener('popstate', onPopState)
       if (lb.open) lb.close()
       lb.remove()
+      if (mgr.open) mgr.close()
+      mgr.remove()
     })
 
     // ---- Per-note mutation queue -------------------------------------------
@@ -345,6 +623,11 @@ export default {
         })
       }
 
+      const replaceAllEntries = (entries) => mutateGallery(() => {
+        if (!entries.length) return ['']
+        return entries.map((e) => '![' + (e.alt || '') + '](' + e.src + ')')
+      })
+
       const appendEntries = (entries) => {
         if (!entries.length) return Promise.resolve(false)
         return mutateGallery((lines) => {
@@ -356,39 +639,16 @@ export default {
         })
       }
 
-      const removeItemAt = (lineIdx) => mutateGallery((lines) => {
-        if (lineIdx < 0 || lineIdx >= lines.length) return null
-        lines.splice(lineIdx, 1)
-        return lines
-      })
-
-      const addFiles = async (fileList) => {
-        const files = Array.from(fileList || []).filter((f) => f && (!f.type || f.type.indexOf('image/') === 0))
-        if (!files.length) return
-        if (!canSaveAsset) {
-          ctx.toast('Update Blink Note to upload local photos, or paste an image URL.')
-          return
-        }
-        const entries = []
-        for (let i = 0; i < files.length; i++) {
-          try {
-            const path = await ctx.vault.saveAsset(files[i], files[i].name)
-            if (path) entries.push({ alt: cleanAltFromFilename(files[i].name), src: path })
-          } catch (err) {
-            ctx.toast('Could not save ' + (files[i].name || 'image'))
-          }
-        }
-        if (entries.length) await appendEntries(entries)
-      }
-
       const fileInput = el('input')
       fileInput.type = 'file'
       fileInput.accept = 'image/*'
       fileInput.multiple = true
       fileInput.hidden = true
-      fileInput.addEventListener('change', () => {
-        if (fileInput.files && fileInput.files.length) void addFiles(fileInput.files)
+      fileInput.addEventListener('change', async () => {
+        if (!fileInput.files || !fileInput.files.length) return
+        const entries = await saveImageFiles(fileInput.files)
         fileInput.value = ''
+        if (entries.length) await appendEntries(entries)
       })
 
       const root = el('div', 'bngal')
@@ -456,16 +716,15 @@ export default {
         if (editor) {
           const head = el('div', 'bngal-head')
           if (writable) {
-            const addBtn = el('button', 'bngal-act')
-            addBtn.type = 'button'
-            addBtn.title = 'Add photos'
-            addBtn.append(svgIcon('plus', 12, 2), el('span', '', 'Add'))
-            addBtn.addEventListener('click', (e) => {
+            const manageBtn = el('button', 'bngal-act')
+            manageBtn.type = 'button'
+            manageBtn.title = 'Reorder, add, or remove photos'
+            manageBtn.append(svgIcon('manage', 12, 2), el('span', '', 'Manage'))
+            manageBtn.addEventListener('click', (e) => {
               e.stopPropagation()
-              if (canSaveAsset) fileInput.click()
-              else openUrlPrompt(head)
+              openManager(items, replaceAllEntries)
             })
-            head.append(addBtn)
+            head.append(manageBtn)
           }
           const editBtn = el('span', 'bngal-act')
           editBtn.setAttribute('role', 'button')
@@ -506,19 +765,6 @@ export default {
             openLb(items, idx)
           })
           tile.append(openBtn)
-
-          if (writable) {
-            const rm = el('button', 'bngal-rm')
-            rm.type = 'button'
-            rm.title = 'Remove photo'
-            rm.setAttribute('aria-label', 'Remove photo')
-            rm.append(svgIcon('close', 12, 2.2))
-            rm.addEventListener('click', (e) => {
-              e.stopPropagation()
-              void removeItemAt(item.line)
-            })
-            tile.append(rm)
-          }
           strip.append(tile)
         })
 
@@ -529,7 +775,6 @@ export default {
       // Drag-and-drop image files directly onto the gallery
       if (writable) {
         let dragDepth = 0
-        const hasFiles = (e) => e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0
         root.addEventListener('dragenter', (e) => {
           if (!hasFiles(e)) return
           e.preventDefault()
@@ -548,14 +793,15 @@ export default {
           dragDepth = Math.max(0, dragDepth - 1)
           if (dragDepth === 0) root.classList.remove('is-drag-over')
         })
-        root.addEventListener('drop', (e) => {
+        root.addEventListener('drop', async (e) => {
           if (!hasFiles(e)) return
           e.preventDefault()
           e.stopPropagation()
           dragDepth = 0
           root.classList.remove('is-drag-over')
           if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
-            void addFiles(e.dataTransfer.files)
+            const entries = await saveImageFiles(e.dataTransfer.files)
+            if (entries.length) await appendEntries(entries)
           }
         })
       }
@@ -628,7 +874,6 @@ export default {
         }
         const body = lines.join('\n')
         const leading = prefix.split('\n').length - 1
-        // Place cursor after the closing fence so the empty dropzone renders right away.
         editorCtx.insertBlockText(prefix + body + suffix, leading + 3, 0)
       },
     })
