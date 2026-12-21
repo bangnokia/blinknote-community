@@ -59,18 +59,19 @@
       "id": "community.kanban",
       "name": "Kanban",
       "author": "Blink Note",
-      "description": "Turn a kanban code block of ## columns and - [ ] cards into a calm board with tags, due dates and links. Type /kanban.",
-      "version": "1.1.0",
-      "apiVersion": 1,
+      "description": "Full-width interactive Kanban board from a ```kanban block with drag-and-drop, checkboxes, inline card/column creation, tags, and [[links]].",
+      "version": "2.0.0",
+      "apiVersion": 2,
       "tags": [
         "productivity",
         "tasks",
         "board",
+        "kanban",
         "code-block"
       ],
       "path": "plugins/community.kanban/plugin.js",
       "readme": "plugins/community.kanban/README.md",
-      "sha256": "48e4b1f929db663fd249046d2da4a535e6e4171bbe95cce233dd190bc2920178"
+      "sha256": "c8536811791bd669575eb1faa5728070b8aa056f4c7e2f351eece56860ce378e"
     },
     {
       "id": "community.linked-mentions",

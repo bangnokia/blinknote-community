@@ -1,33 +1,42 @@
 # Kanban
 
-Turn a plain markdown code block into a calm Kanban board. Columns are `##` headings and cards are `- [ ]` task items, with support for `#tags`, due dates, and `[[wiki links]]`.
+Turn a plain Markdown ` ```kanban ` code block into a full-width, interactive Kanban board. Columns are `##` headings and cards are `- [ ]` task items—with drag-and-drop, one-click checkboxes, inline card & column creation, `#tags`, due dates, and `[[wiki links]]`.
+
+## Features
+
+- **Plain Markdown is the source of truth**: Every drag, checkbox toggle, inline edit, and new card writes directly back to the exact lines inside your ` ```kanban ` fence—so sync, git diffs, and **Tasks Inbox** stay 100% in sync.
+- **Full-width canvas breakout**: Automatically expands past the narrow reading column to use the full editor width, resizing smoothly when you toggle the sidebar.
+- **Drag-and-drop across columns**: Drag cards (including their indented subtasks) to reorder or move between columns. Dragging a task into a `Done` column automatically checks it off; dragging it back out unchecks it.
+- **One-click checkboxes & inline editing**: Toggle card or subtask checkboxes directly on the board, double-click any card to edit its text, or use the `⋯` menu to move cards (great on mobile/touch) or delete them.
+- **Inline `+ Add card` & `+ Add column`**: Add new cards at the bottom of any column or new columns at the right end of the board without leaving board view.
+- **Edit Markdown**: Click **Edit Markdown** in the board header whenever you want to inspect or bulk-edit the raw fence.
 
 ## Example
 
 ````markdown
 ```kanban
 ## To do
-- [ ] Draft project outline #planning
+- [ ] Draft project outline #planning @2026-12-25
 - [ ] Review mockups
 
 ## Doing
 - [ ] Build prototype [[Design Notes]]
+  - [x] Wireframe layout
+  - [ ] Polish spacing
 
 ## Done
 - [x] Kickoff call
 ```
 ````
 
-## Usage
-
-- Type **`/kanban`** in any note to insert a starter board.
-- Your board stays plain Markdown, so it syncs cleanly and remains readable anywhere.
-- Boards automatically expand to the full available canvas width so multi-column layouts breathe without getting trapped in the narrow text column.
-
 ## Changelog
 
+### 2.0.0
+- Added drag-and-drop between and within columns (preserving subtasks, auto-checking into `Done`).
+- Added interactive card & subtask checkboxes, inline `+ Add card` / `+ Add column`, double-click inline editing, mobile-friendly **Move to** menu, and **Edit Markdown** button.
+
 ### 1.1.0
-- Kanban boards now break out of the narrow reading column to use the full available canvas width, dynamically resizing as the sidebar or window changes.
+- Kanban boards now expand to full canvas width.
 
 ### 1.0.0
 - Initial release.
