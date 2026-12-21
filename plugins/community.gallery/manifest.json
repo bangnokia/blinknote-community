@@ -1,0 +1,10 @@
+{
+  "id": "community.gallery",
+  "name": "Gallery",
+  "author": "Blink Note",
+  "description": "Horizontal square-cropped photo strip from a ```gallery block with drag-and-drop uploads and full-screen lightbox.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "tags": ["images", "gallery", "photos", "media", "code-block"],
+  "codeBlocks": ["gallery"]
+}
