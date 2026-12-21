@@ -31,6 +31,9 @@ Turn a plain Markdown ` ```kanban ` code block into a full-width, interactive Ka
 
 ## Changelog
 
+### 2.0.6
+- Made the `+ Column` and `Edit Markdown` header actions borderless text buttons for a quieter, lighter look.
+
 ### 2.0.5
 - Fixed vertical alignment of card and subtask checkboxes with the first line of text (and touch-screen sizing).
 
