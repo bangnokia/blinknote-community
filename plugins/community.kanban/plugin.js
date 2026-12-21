@@ -328,8 +328,7 @@ const CSS = `
 .bnkb-inner{width:fit-content;max-width:100%;margin:0 auto}
 .bnkb-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px;min-height:22px}
 .bnkb-title{font-family:var(--blinknote-font-heading);font-size:15px;font-weight:600;color:var(--blinknote-text);min-width:0;overflow-wrap:anywhere}
-.bnkb-top-meta{display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:12px;color:var(--blinknote-text-muted)}
-.bnkb-summary{font-variant-numeric:tabular-nums}
+.bnkb-top-meta{display:flex;align-items:center;gap:8px;flex-shrink:0;font-size:12px;color:var(--blinknote-text-muted)}
 .bnkb-edit-md{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 8px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-sm);background:transparent;color:var(--blinknote-text-muted);font-size:12px;font-weight:500;cursor:pointer;transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}
 .bnkb-edit-md:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
 .bnkb-edit-md:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}
@@ -413,7 +412,7 @@ export default {
   id: 'community.kanban',
   name: 'Kanban',
   description: 'Full-width interactive Kanban board from a ```kanban block with drag-and-drop, checkboxes, inline card/column creation, tags, and [[links]].',
-  version: '2.0.3',
+  version: '2.0.4',
   apiVersion: 2,
 
   activate(ctx) {
@@ -587,24 +586,15 @@ export default {
           return
         }
 
-        let tasks = 0, done = 0
-        for (const col of board.columns) {
-          for (const card of col.cards) {
-            if (card.task) tasks++
-            if (card.done) done++
-          }
-        }
-
         const inner = el('div', 'bnkb-inner')
 
         let colAddBar = null
-        if (board.title || tasks || editor) {
+        if (board.title || editor) {
           const top = el('div', 'bnkb-top')
           const title = el('div', 'bnkb-title')
           if (board.title) renderInline(title, tokenize(board.title), null, false, editor)
           top.append(title)
           const right = el('div', 'bnkb-top-meta')
-          if (tasks) right.append(el('span', 'bnkb-summary', done + ' of ' + tasks + ' done'))
           if (writable) {
             const addColBtn = el('button', 'bnkb-edit-md')
             addColBtn.type = 'button'

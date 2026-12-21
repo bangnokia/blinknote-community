@@ -31,6 +31,9 @@ Turn a plain Markdown ` ```kanban ` code block into a full-width, interactive Ka
 
 ## Changelog
 
+### 2.0.4
+- Removed the `X of Y done` summary text from the board header for a cleaner look.
+
 ### 2.0.3
 - Centered the board columns within the full-width canvas and aligned the header actions (`+ Column`, `Edit Markdown`) flush over the right edge of the last column.
 
