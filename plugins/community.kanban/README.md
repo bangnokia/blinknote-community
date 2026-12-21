@@ -31,6 +31,9 @@ Turn a plain Markdown ` ```kanban ` code block into a full-width, interactive Ka
 
 ## Changelog
 
+### 2.0.8
+- Replaced column count pills with a minimal muted number directly beside each column title.
+
 ### 2.0.7
 - Removed column backgrounds and resting borders for a cleaner, more minimal board (drop zones still highlight when dragging a card).
 
