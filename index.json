@@ -111,7 +111,7 @@
       "name": "Tasks Inbox",
       "author": "Blink Note",
       "description": "Gather every - [ ] task across your notes into a calm Tasks page with Today, Upcoming, tags, one-click completion, and /tasks blocks.",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "apiVersion": 2,
       "tags": [
         "productivity",
@@ -122,7 +122,7 @@
       ],
       "path": "plugins/community.tasks/plugin.js",
       "readme": "plugins/community.tasks/README.md",
-      "sha256": "3b1aa327032e72f8e4e09bb48403c1b627b903028d9e4fa856e4779c59cfafad"
+      "sha256": "4542b924c76479c0e0024fd93cc6410a93ea380664890a985933787fdff3f351"
     },
     {
       "id": "community.templates",
