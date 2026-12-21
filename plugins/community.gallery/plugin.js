@@ -196,7 +196,7 @@ export default {
   id: ID,
   name: 'Gallery',
   description: 'Horizontal square-cropped photo strip from a ```gallery block with drag-to-reorder management and full-screen lightbox.',
-  version: '1.1.0',
+  version: '1.1.1',
   apiVersion: 1,
 
   activate(ctx) {
@@ -653,6 +653,7 @@ export default {
 
       const root = el('div', 'bngal')
       let stripWrap = null
+      let stripEl = null
       let urlBar = null
 
       const openUrlPrompt = (afterEl) => {
@@ -688,6 +689,7 @@ export default {
         root.textContent = ''
         root.append(fileInput)
         stripWrap = null
+        stripEl = null
         urlBar = null
 
         if (!items.length) {
@@ -746,6 +748,7 @@ export default {
 
         stripWrap = el('div', 'bngal-strip-wrap')
         const strip = el('div', 'bngal-strip')
+        stripEl = strip
         strip.setAttribute('role', 'region')
         strip.setAttribute('aria-label', 'Photo gallery')
 
@@ -809,24 +812,42 @@ export default {
       buildUI()
       host.replaceChildren(root)
 
-      // Bleed the photo strip to the right edge of the canvas while keeping
-      // its left edge flush with the note's text column.
-      const fitRightBleed = () => {
-        if (!stripWrap || !host.isConnected) return
+      // Span the full canvas width so scrolled photos glide all the way to the
+      // left edge of the viewport, while padding-left aligns photo #1 with the
+      // note's text column at rest.
+      const fitFullBleed = () => {
+        if (!stripWrap || !stripEl || !host.isConnected) return
         const container = host.closest('.blinknote-canvas-scroll') || host.closest('.blinknote-preview')
-        if (!container) { stripWrap.style.width = ''; return }
+        if (!container) {
+          stripWrap.style.width = ''
+          stripWrap.style.marginLeft = ''
+          stripEl.style.paddingLeft = ''
+          stripEl.style.scrollPaddingLeft = ''
+          return
+        }
         const cr = container.getBoundingClientRect()
         const hr = host.getBoundingClientRect()
         if (cr.width <= 0 || hr.width <= 0) return
-        const bleedW = Math.max(hr.width, Math.round(cr.right - hr.left))
-        stripWrap.style.width = bleedW > hr.width + 2 ? bleedW + 'px' : ''
+        const leftOffset = Math.max(0, Math.round(hr.left - cr.left))
+        const fullW = Math.max(hr.width, Math.round(cr.width))
+        if (fullW > hr.width + 2) {
+          stripWrap.style.width = fullW + 'px'
+          stripWrap.style.marginLeft = -leftOffset + 'px'
+          stripEl.style.paddingLeft = leftOffset + 'px'
+          stripEl.style.scrollPaddingLeft = leftOffset + 'px'
+        } else {
+          stripWrap.style.width = ''
+          stripWrap.style.marginLeft = ''
+          stripEl.style.paddingLeft = ''
+          stripEl.style.scrollPaddingLeft = ''
+        }
       }
-      const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fitRightBleed) : null
+      const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fitFullBleed) : null
       const scrollHost = host.closest('.blinknote-canvas-scroll') || host.closest('.blinknote-preview')
       if (ro && scrollHost) ro.observe(scrollHost)
       if (ro) ro.observe(host)
-      window.addEventListener('resize', fitRightBleed)
-      requestAnimationFrame(fitRightBleed)
+      window.addEventListener('resize', fitFullBleed)
+      requestAnimationFrame(fitFullBleed)
 
       const onPress = (e) => {
         const t = e.target
@@ -839,7 +860,7 @@ export default {
 
       return () => {
         if (ro) ro.disconnect()
-        window.removeEventListener('resize', fitRightBleed)
+        window.removeEventListener('resize', fitFullBleed)
         root.removeEventListener('mousedown', onPress)
         root.removeEventListener('pointerdown', onPress)
         root.removeEventListener('pointerup', onPress)

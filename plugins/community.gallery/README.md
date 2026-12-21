@@ -21,6 +21,9 @@ Turn a plain Markdown ` ```gallery ` block into an editorial horizontal photo st
 
 ## Changelog
 
+### 1.1.1
+- Full-bleed horizontal scrolling: photo #1 starts aligned with the note's text column at rest, and photos now scroll smoothly all the way across to the left edge of the viewport instead of clipping at the text wrapper.
+
 ### 1.1.0
 - Added a **Manage** button in the gallery header (same borderless style as Kanban) opening a thumbnail grid modal to drag-to-reorder, add more photos, or remove photos.
 - Removed overlay remove buttons from the reading strip so photos stay completely clean.
