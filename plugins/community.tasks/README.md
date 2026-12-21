@@ -38,6 +38,9 @@ limit: 10
 
 ## Changelog
 
+### 1.0.4
+- Removed the top date summary header on the Open tab for a cleaner layout.
+
 ### 1.0.3
 - Simplified tabs to **Open** and **Done** since Date grouping already organizes Overdue, Today, Tomorrow, Upcoming, and Anytime.
 
