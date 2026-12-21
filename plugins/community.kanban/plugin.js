@@ -332,10 +332,10 @@ const CSS = `
 .bnkb-edit-md{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;border:0;border-radius:var(--blinknote-radius-sm);background:transparent;color:var(--blinknote-text-muted);font-size:12px;font-weight:500;cursor:pointer;transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}
 .bnkb-edit-md:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
 .bnkb-edit-md:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}
-.bnkb-board{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x proximity;scroll-padding:0 2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.bnkb-col{flex:0 0 296px;width:296px;min-width:0;scroll-snap-align:start;background:var(--blinknote-surface);border:1px solid var(--blinknote-border-soft);border-radius:var(--blinknote-radius-lg);padding:10px 8px 8px;transition:border-color var(--blinknote-dur-fast) ease,background-color var(--blinknote-dur-fast) ease}
+.bnkb-board{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;scroll-snap-type:x proximity;scroll-padding:0 2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.bnkb-col{flex:0 0 296px;width:296px;min-width:0;scroll-snap-align:start;background:transparent;border:1px solid transparent;border-radius:var(--blinknote-radius-lg);padding:6px 4px 8px;transition:border-color var(--blinknote-dur-fast) ease,background-color var(--blinknote-dur-fast) ease}
 .bnkb-col.is-drop-over{border-color:var(--blinknote-accent);background:var(--blinknote-accent-soft)}
-.bnkb-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 8px}
+.bnkb-col-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 10px}
 .bnkb-col-title{margin:0;font-family:var(--blinknote-font-ui);font-size:13px;font-weight:600;line-height:1.35;color:var(--blinknote-text-secondary);min-width:0;overflow-wrap:anywhere}
 .bnkb-count{flex-shrink:0;min-width:20px;padding:1px 7px;text-align:center;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-surface-subtle);color:var(--blinknote-text-muted);font-size:11px;font-weight:500;line-height:16px;font-variant-numeric:tabular-nums}
 .bnkb-count[data-state="over"]{background:var(--blinknote-warning-soft);color:var(--blinknote-warning)}
@@ -412,7 +412,7 @@ export default {
   id: 'community.kanban',
   name: 'Kanban',
   description: 'Full-width interactive Kanban board from a ```kanban block with drag-and-drop, checkboxes, inline card/column creation, tags, and [[links]].',
-  version: '2.0.6',
+  version: '2.0.7',
   apiVersion: 2,
 
   activate(ctx) {

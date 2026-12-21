@@ -31,6 +31,9 @@ Turn a plain Markdown ` ```kanban ` code block into a full-width, interactive Ka
 
 ## Changelog
 
+### 2.0.7
+- Removed column backgrounds and resting borders for a cleaner, more minimal board (drop zones still highlight when dragging a card).
+
 ### 2.0.6
 - Made the `+ Column` and `Edit Markdown` header actions borderless text buttons for a quieter, lighter look.
 
