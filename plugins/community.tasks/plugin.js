@@ -294,8 +294,8 @@ export default {
   kind: 'plugin',
   id: ID,
   name: 'Tasks Inbox',
-  description: 'Gather every - [ ] task across your notes into a calm Tasks page with Today, Upcoming, tags, one-click completion, and /tasks blocks.',
-  version: '1.0.2',
+  description: 'Gather every - [ ] task across your notes into a calm Tasks page grouped by date or note, with one-click completion and /tasks blocks.',
+  version: '1.0.3',
   apiVersion: 2,
 
   activate(ctx) {
@@ -803,11 +803,11 @@ export default {
       try {
         const raw = JSON.parse(ctx.storage.get('prefs') || '{}')
         return {
-          tab: ['today', 'upcoming', 'all', 'done'].includes(raw.tab) ? raw.tab : 'today',
+          tab: raw.tab === 'done' ? 'done' : 'open',
           group: raw.group === 'note' ? 'note' : 'date',
         }
       } catch (e) {
-        return { tab: 'today', group: 'date' }
+        return { tab: 'open', group: 'date' }
       }
     }
     const savePrefs = (p) => {
@@ -818,12 +818,13 @@ export default {
     let switchActivePageTab = null
 
     const openTasksPage = (tab) => {
-      if (tab) {
+      const normalized = tab === 'done' ? 'done' : tab ? 'open' : null
+      if (normalized) {
         if (switchActivePageTab) {
-          switchActivePageTab(tab)
+          switchActivePageTab(normalized)
           return
         }
-        pendingTab = tab
+        pendingTab = normalized
       }
       if (typeof ctx.openView === 'function') ctx.openView(VIEW)
     }
@@ -850,20 +851,18 @@ export default {
       summaryProg.append(summaryLabel, progTrack)
       summary.append(summaryDate, summaryProg)
 
-      // 1. Smart View Tabs + Search + Group toggle
+      // 1. Open/Done Tabs + Search + Group toggle
       const controls = el('div', 'bt-controls')
       const tabSeg = el('div', 'bt-seg')
       tabSeg.setAttribute('role', 'tablist')
       const tabDefs = [
-        { id: 'today', label: 'Today' },
-        { id: 'upcoming', label: 'Upcoming' },
-        { id: 'all', label: 'All' },
+        { id: 'open', label: 'Open' },
         { id: 'done', label: 'Done' },
       ]
       const tabButtons = {}
       const tabCounts = {}
       const selectTab = (id) => {
-        prefs.tab = id
+        prefs.tab = id === 'done' ? 'done' : 'open'
         savePrefs(prefs)
         renderList()
       }
@@ -923,7 +922,7 @@ export default {
       const listHost = el('div')
       const undoBar = el('div', 'bt-undo')
       undoBar.hidden = true
-      const hint = el('p', 'bt-hint', '/ to filter \u00b7 1\u20134 switch views \u00b7 ' + SHORTCUT_LABEL)
+      const hint = el('p', 'bt-hint', '/ to filter \u00b7 1 Open \u00b7 2 Done \u00b7 ' + SHORTCUT_LABEL)
 
       root.append(summary, controls, tagsBar, listHost, hint, undoBar)
       container.appendChild(root)
@@ -935,7 +934,7 @@ export default {
         if (e.key === '/') {
           e.preventDefault()
           searchInput.focus()
-        } else if (e.key >= '1' && e.key <= '4') {
+        } else if (e.key === '1' || e.key === '2') {
           e.preventDefault()
           selectTab(tabDefs[Number(e.key) - 1].id)
         }
@@ -947,7 +946,7 @@ export default {
         const tomorrowKey = keyOf(addDays(todayDate(), 1))
         summaryDate.textContent = formatTodayHeading()
 
-        let todayOpen = 0, todayDone = 0, upN = 0, allN = 0, doneN = 0
+        let todayOpen = 0, todayDone = 0, openN = 0, doneN = 0
         const tagCounts = new Map()
         for (let i = 0; i < allTasks.length; i++) {
           const t = allTasks[i]
@@ -955,9 +954,8 @@ export default {
             doneN++
             if (completedToday(t, tk)) todayDone++
           } else {
-            allN++
+            openN++
             if (isTodayTask(t, tk)) todayOpen++
-            if (isUpcoming(t, tk)) upN++
             for (let j = 0; j < t.tags.length; j++) {
               tagCounts.set(t.tags[j], (tagCounts.get(t.tags[j]) || 0) + 1)
             }
@@ -965,10 +963,10 @@ export default {
         }
 
         const todayTotal = todayOpen + todayDone
-        summary.hidden = prefs.tab !== 'today'
+        summary.hidden = prefs.tab !== 'open'
         if (todayTotal > 0) {
           const pct = Math.round((todayDone / todayTotal) * 100)
-          summaryLabel.textContent = todayDone + ' of ' + todayTotal + ' done'
+          summaryLabel.textContent = todayDone + ' of ' + todayTotal + ' today'
           progFill.style.width = pct + '%'
           progFill.classList.toggle('bt-prog-done', todayDone === todayTotal)
           summaryProg.hidden = false
@@ -993,9 +991,7 @@ export default {
           undoBar.hidden = true
         }
 
-        tabCounts.today.textContent = String(todayOpen)
-        tabCounts.upcoming.textContent = String(upN)
-        tabCounts.all.textContent = String(allN)
+        tabCounts.open.textContent = String(openN)
         tabCounts.done.textContent = String(doneN)
 
         for (let i = 0; i < tabDefs.length; i++) {
@@ -1031,9 +1027,7 @@ export default {
         }
 
         const filtered = allTasks.filter((t) => {
-          if (prefs.tab === 'today' && !isTodayTask(t, tk)) return false
-          if (prefs.tab === 'upcoming' && !isUpcoming(t, tk)) return false
-          if (prefs.tab === 'all' && t.done) return false
+          if (prefs.tab === 'open' && t.done) return false
           if (prefs.tab === 'done' && !t.done) return false
           if (activeTag && t.tags.indexOf(activeTag) < 0) return false
           if (searchQuery) {
@@ -1046,22 +1040,18 @@ export default {
         listHost.textContent = ''
         if (!filtered.length) {
           const empty = el('div', 'bt-empty')
-          if (!searchQuery && !activeTag && prefs.tab === 'today') {
+          if (!searchQuery && !activeTag && prefs.tab === 'open') {
             const iconWrap = el('span', 'bt-empty-icon')
             iconWrap.appendChild(svgIcon('check', 18, 2.2))
             empty.appendChild(iconWrap)
           }
           const msg = searchQuery || activeTag
             ? 'No tasks match that filter.'
-            : prefs.tab === 'today'
-              ? 'All clear for today.'
-              : prefs.tab === 'upcoming'
-                ? 'No upcoming scheduled tasks.'
-                : prefs.tab === 'done'
-                  ? 'No completed tasks yet.'
-                  : 'No open tasks across your notes.'
+            : prefs.tab === 'done'
+              ? 'No completed tasks yet.'
+              : 'All caught up.'
           empty.appendChild(el('div', '', msg))
-          const subMsg = prefs.tab === 'today' && todayDone > 0 && !searchQuery && !activeTag
+          const subMsg = prefs.tab === 'open' && todayDone > 0 && !searchQuery && !activeTag
             ? 'You finished ' + todayDone + (todayDone === 1 ? ' task' : ' tasks') + ' today.'
             : !searchQuery && !activeTag && prefs.tab !== 'done'
               ? 'Write - [ ] in any note and it will appear here automatically.'
