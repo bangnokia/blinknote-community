@@ -2,8 +2,8 @@
   "id": "community.tasks",
   "name": "Tasks Inbox",
   "author": "Blink Note",
-  "description": "Gather every - [ ] task across your notes into a calm Tasks page with Today, Upcoming, Quick Add, one-click completion, and /tasks blocks.",
-  "version": "1.0.0",
+  "description": "Gather every - [ ] task across your notes into a calm Tasks page with Today, Upcoming, tags, one-click completion, and /tasks blocks.",
+  "version": "1.0.1",
   "apiVersion": 2,
   "tags": ["productivity", "tasks", "todo", "inbox", "gtd"],
   "codeBlocks": ["tasks"]

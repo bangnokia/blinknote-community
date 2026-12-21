@@ -1,8 +1,8 @@
 // Tasks Inbox for Blink Note.
 // Scans every - [ ] / - [x] checkbox across your vault into one calm Tasks page
 // with Today progress, Overdue "Move all to Today", one-click completion + Undo,
-// inline reschedule (Today / Tomorrow / Clear), Quick Add, rich inline text,
-// Date/Note grouping, #tag filters, keyboard shortcuts, and ```tasks blocks.
+// inline reschedule (Today / Tomorrow / Clear), rich inline text, Date/Note
+// grouping, #tag filters, keyboard shortcuts, and ```tasks blocks.
 
 const ID = 'community.tasks'
 const VIEW = 'tasks'
@@ -14,7 +14,6 @@ const FENCE_RE = /^[ \t]*(`{3,}|~{3,})/
 const DUE_RE = /(?:^|\s)(?:@|due:|📅\s*)(\d{4}-\d{2}-\d{2})(?=\s|$)/i
 const DONE_RE = /(?:^|\s)✅\s*(\d{4}-\d{2}-\d{2})(?=\s|$)/
 const TAG_RE = /(?:^|\s)(#[\p{L}\p{N}_/-]+)(?=\s|$|[.,;:!?])/gu
-const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
 const pad = (n) => (n < 10 ? '0' : '') + n
 const makeDate = (y, m, d) => new Date(y, m, d, 12)
@@ -80,7 +79,6 @@ function el(tag, cls, text) {
 
 const ICON_PATHS = {
   check: ['M5 13l4 4L19 7'],
-  plus: ['M12 5v14', 'M5 12h14'],
   x: ['M18 6L6 18', 'M6 6l12 12'],
 }
 
@@ -148,21 +146,6 @@ function appendInlineText(target, text) {
     last = re.lastIndex
   }
   if (last < text.length) target.appendChild(document.createTextNode(text.slice(last)))
-}
-
-function expandQuickDates(raw) {
-  const today = todayDate()
-  return raw.replace(/(^|\s)@(today|tomorrow|nextweek|sun|mon|tue|wed|thu|fri|sat)(?=\s|$)/gi, (_, lead, word) => {
-    const w = word.toLowerCase()
-    if (w === 'today') return lead + '@' + keyOf(today)
-    if (w === 'tomorrow') return lead + '@' + keyOf(addDays(today, 1))
-    if (w === 'nextweek') return lead + '@' + keyOf(addDays(today, 7))
-    const target = WEEKDAYS.indexOf(w)
-    const cur = today.getDay()
-    let delta = (target - cur + 7) % 7
-    if (delta === 0) delta = 7
-    return lead + '@' + keyOf(addDays(today, delta))
-  })
 }
 
 // Rewrites only the due-date token outside inline code spans.
@@ -303,15 +286,15 @@ function parseTasksFromMarkdown(note, text) {
 }
 
 const CSS = `
-.bt-pill{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:5px;height:22px;margin:0 8px 0 0;padding:0 7px;border:0;border-radius:var(--blinknote-radius-pill);background:transparent;color:var(--blinknote-text-muted);font-family:var(--blinknote-font-ui);font-size:var(--blinknote-text-sm);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}.bt-pill:hover,.bt-pill:focus-visible{background:var(--blinknote-item-hover);color:var(--blinknote-text);outline:none}.bt-pill:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}.bt-pill-dot{width:6px;height:6px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-danger);flex-shrink:0}.bt-pill-dot[hidden]{display:none}.bt{position:relative;color:var(--blinknote-text);font-family:var(--blinknote-font-ui);font-size:var(--blinknote-text-base);line-height:1.45;padding-bottom:56px}.bt *,.bt *::before,.bt *::after,.bt-block *,.bt-block *::before,.bt-block *::after{box-sizing:border-box}.bt button,.bt-block button{appearance:none;-webkit-appearance:none;margin:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.bt button:focus-visible,.bt input:focus-visible,.bt select:focus-visible,.bt-block button:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}.bt-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:0 2px}.bt-summary[hidden]{display:none}.bt-summary-date{font-size:var(--blinknote-text-sm);font-weight:500;color:var(--blinknote-text-secondary)}.bt-summary-prog{display:flex;align-items:center;gap:8px;font-size:var(--blinknote-text-xs);color:var(--blinknote-text-muted);font-variant-numeric:tabular-nums}.bt-prog-track{width:72px;height:5px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-border);overflow:hidden}.bt-prog-fill{height:100%;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-accent);transition:width 220ms ease,background-color var(--blinknote-dur-fast) ease}.bt-prog-fill.bt-prog-done{background:var(--blinknote-success)}.bt-add{border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface-elevated);padding:10px 14px 10px 12px;margin-bottom:16px;box-shadow:var(--blinknote-shadow-xs);transition:border-color var(--blinknote-dur-fast) ease,box-shadow var(--blinknote-dur-fast) ease}.bt-add:focus-within{border-color:var(--blinknote-border-strong);box-shadow:var(--blinknote-shadow-sm)}.bt-add-top{display:flex;align-items:center;gap:8px}.bt-add-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--blinknote-text-faint);flex-shrink:0}.bt-add:focus-within .bt-add-icon{color:var(--blinknote-accent)}.bt-add-input{flex:1;min-width:0;height:34px;border:0;padding:0;background:transparent;color:var(--blinknote-text);font-family:inherit;font-size:var(--blinknote-text-md)}.bt-add-input::placeholder{color:var(--blinknote-text-faint)}.bt-add-input:focus{outline:none}.bt-add-btn{min-height:30px;padding:0 14px;border:1px solid var(--blinknote-accent);border-radius:var(--blinknote-radius-pill);background:var(--blinknote-accent);color:var(--blinknote-on-accent);font-size:var(--blinknote-text-sm);font-weight:500;white-space:nowrap}.bt-add-btn:hover{background:var(--blinknote-accent-hover);border-color:var(--blinknote-accent-hover)}.bt-add-btn:disabled{opacity:0.4;cursor:default}.bt-add-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--blinknote-border-soft)}.bt-add-chips{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.bt-chip{padding:3px 10px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-pill);background:transparent;color:var(--blinknote-text-secondary);font-size:var(--blinknote-text-xs);font-weight:500;white-space:nowrap}.bt-chip:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}.bt-chip[aria-pressed='true']{border-color:var(--blinknote-accent);background:var(--blinknote-accent-soft);color:var(--blinknote-accent)}.bt-target{height:26px;max-width:180px;padding:0 8px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-sm);background:var(--blinknote-surface);color:var(--blinknote-text-secondary);font-family:inherit;font-size:var(--blinknote-text-xs);font-weight:500;cursor:pointer}.bt-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px}.bt-seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-sm);background:var(--blinknote-surface)}.bt-seg button{display:inline-flex;align-items:center;gap:5px;border:0;padding:4px 10px;min-height:28px;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text-muted);font-size:var(--blinknote-text-sm);font-weight:500;white-space:nowrap}.bt-seg button:hover{color:var(--blinknote-text)}.bt-seg button[aria-selected='true'],.bt-seg button[aria-pressed='true']{background:var(--blinknote-surface-elevated);color:var(--blinknote-text);box-shadow:var(--blinknote-shadow-xs)}.bt-count{font-size:var(--blinknote-text-xs);color:var(--blinknote-text-faint);font-variant-numeric:tabular-nums}.bt-seg button[aria-selected='true'] .bt-count{color:var(--blinknote-text-muted)}.bt-tools{display:flex;align-items:center;gap:8px;flex:1;min-width:200px;justify-content:flex-end}.bt-search{flex:1;max-width:220px;min-width:120px;height:32px;padding:0 10px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-sm);background:var(--blinknote-surface);color:var(--blinknote-text);font-family:inherit;font-size:var(--blinknote-text-sm)}.bt-search::placeholder{color:var(--blinknote-text-faint)}.bt-search:focus{outline:none;border-color:var(--blinknote-border-strong)}.bt-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.bt-tags[hidden]{display:none}.bt-group{margin-bottom:18px}.bt-group:last-child{margin-bottom:0}.bt-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding:0 2px}.bt-group-left{display:inline-flex;align-items:center;gap:6px;min-width:0}.bt-group-title{margin:0;font-size:var(--blinknote-text-xs);font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--blinknote-text-muted)}button.bt-group-title{border:0;padding:2px 5px;margin:-2px -5px;border-radius:var(--blinknote-radius-xs);background:transparent;text-transform:none;letter-spacing:0;font-size:var(--blinknote-text-sm);font-weight:600;color:var(--blinknote-text)}button.bt-group-title:hover{background:var(--blinknote-item-hover);color:var(--blinknote-accent)}.bt-group-title.bt-overdue-head{color:var(--blinknote-danger)}.bt-group-count{font-size:var(--blinknote-text-xs);color:var(--blinknote-text-faint);font-variant-numeric:tabular-nums}.bt-bulk-btn{border:0;padding:3px 9px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-accent-soft);color:var(--blinknote-accent);font-size:var(--blinknote-text-xs);font-weight:500}.bt-bulk-btn:hover{opacity:0.85}.bt-list{border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface-elevated);overflow:hidden}.bt-row{display:flex;align-items:flex-start;gap:11px;padding:10px 12px;border-top:1px solid var(--blinknote-border-soft);transition:background-color var(--blinknote-dur-fast) ease}.bt-row:first-child{border-top:0}.bt-row:hover{background:var(--blinknote-item-hover)}.bt-row.bt-sub{padding-left:36px}.bt-row.bt-done .bt-text{color:var(--blinknote-text-muted);text-decoration:line-through}.bt-check{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-top:2px;padding:0;flex-shrink:0;border:1.5px solid var(--blinknote-border-strong);border-radius:var(--blinknote-radius-pill);background:transparent;color:var(--blinknote-on-accent);transition:background-color var(--blinknote-dur-fast) ease,border-color var(--blinknote-dur-fast) ease,transform var(--blinknote-dur-fast) ease}.bt-check::before{content:'';position:absolute;inset:-10px}.bt-check:hover{border-color:var(--blinknote-accent);transform:scale(1.06)}.bt-check:disabled{opacity:0.5;cursor:default}.bt-check.bt-p3{border-color:var(--blinknote-danger);background:var(--blinknote-danger-soft)}.bt-check.bt-p2{border-color:var(--blinknote-warning);background:var(--blinknote-warning-soft)}.bt-check[aria-checked='true']{border-color:var(--blinknote-accent);background:var(--blinknote-accent)}.bt-check svg{opacity:0;transform:scale(0.7);transition:opacity var(--blinknote-dur-fast) ease,transform var(--blinknote-dur-fast) ease}.bt-check[aria-checked='true'] svg{opacity:1;transform:scale(1)}.bt-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.bt-text{border:0;padding:0;background:transparent;color:var(--blinknote-text);font-size:var(--blinknote-text-base);font-weight:400;text-align:left;line-height:1.45;word-break:break-word}.bt-text:hover{color:var(--blinknote-accent)}.bt-bold{font-weight:600}.bt-code{padding:1px 4px;border-radius:4px;background:var(--blinknote-code-bg);font-family:var(--blinknote-font-mono);font-size:var(--blinknote-text-xs)}.bt-wiki{color:var(--blinknote-accent)}.bt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.bt-due{display:inline-flex;align-items:center;padding:1px 6px;border-radius:var(--blinknote-radius-xs);background:var(--blinknote-surface);color:var(--blinknote-text-muted);font-size:var(--blinknote-text-xs);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.bt-due.bt-due-today{background:var(--blinknote-accent-soft);color:var(--blinknote-accent)}.bt-due.bt-due-over{background:var(--blinknote-danger-soft);color:var(--blinknote-danger)}.bt-tag{border:0;padding:1px 6px;border-radius:var(--blinknote-radius-xs);background:var(--blinknote-surface);color:var(--blinknote-text-secondary);font-size:var(--blinknote-text-xs);font-weight:500}.bt-tag:hover{background:var(--blinknote-accent-soft);color:var(--blinknote-accent)}.bt-src{border:0;padding:1px 6px;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text-muted);font-size:var(--blinknote-text-xs);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt-src:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}.bt-row-actions{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;opacity:0;transition:opacity var(--blinknote-dur-fast) ease}.bt-row:hover .bt-row-actions,.bt-row:focus-within .bt-row-actions{opacity:1}.bt-act{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 7px;border:0;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text-muted);font-size:var(--blinknote-text-xs);font-weight:500;white-space:nowrap}.bt-act:hover{background:var(--blinknote-surface);color:var(--blinknote-text)}.bt-undo{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 14px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-md);background:var(--blinknote-surface-elevated);box-shadow:var(--blinknote-shadow-md);font-size:var(--blinknote-text-sm);color:var(--blinknote-text)}.bt-undo[hidden]{display:none}.bt-undo-btn{border:0;padding:4px 12px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-accent-soft);color:var(--blinknote-accent);font-size:var(--blinknote-text-xs);font-weight:600}.bt-undo-btn:hover{opacity:0.85}.bt-empty{display:flex;flex-direction:column;align-items:center;padding:40px 20px;text-align:center;border:1px dashed var(--blinknote-border);border-radius:var(--blinknote-radius-lg);color:var(--blinknote-text-muted);font-size:var(--blinknote-text-base)}.bt-empty-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-bottom:10px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-success-soft);color:var(--blinknote-success)}.bt-empty-sub{margin:5px 0 0;font-size:var(--blinknote-text-sm);color:var(--blinknote-text-faint)}.bt-hint{margin:16px 0 0;font-size:var(--blinknote-text-xs);color:var(--blinknote-text-faint);text-align:center}.bt-block{border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface-elevated);padding:12px 14px;font-family:var(--blinknote-font-ui);font-size:var(--blinknote-text-sm);color:var(--blinknote-text)}.bt-block-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bt-block-title{font-size:var(--blinknote-text-sm);font-weight:600;color:var(--blinknote-text)}.bt-block-more{border:0;padding:2px 6px;margin:-2px -6px;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text-muted);font-size:var(--blinknote-text-xs);font-weight:500}.bt-block-more:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}.bt-block .bt-row{padding:7px 2px}.bt-block .bt-row:hover{background:transparent}@media (max-width:640px){.bt-controls{flex-direction:column;align-items:stretch}.bt-seg{width:100%;justify-content:space-between}.bt-seg button{flex:1;justify-content:center;padding:4px 6px}.bt-tools{justify-content:stretch}.bt-search{max-width:none}}@media (max-width:720px),(pointer:coarse){.bt-pill{min-height:44px;padding:0 10px;margin-right:0}.bt-check{width:22px;height:22px}.bt-row{padding:12px}.bt-row-actions{opacity:1}.bt-act{min-height:36px;padding:0 9px}.bt-chip{min-height:32px;padding:0 12px}}@media (prefers-reduced-motion:reduce){.bt-pill,.bt-check,.bt-check svg,.bt-row,.bt-row-actions,.bt-prog-fill{transition:none}}
+.bt-pill{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:5px;height:22px;margin:0 8px 0 0;padding:0 7px;border:0;border-radius:var(--blinknote-radius-pill);background:transparent;color:var(--blinknote-text-muted);font-family:var(--blinknote-font-ui);font-size:var(--blinknote-text-sm);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}.bt-pill:hover,.bt-pill:focus-visible{background:var(--blinknote-item-hover);color:var(--blinknote-text);outline:none}.bt-pill:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}.bt-pill-dot{width:6px;height:6px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-danger);flex-shrink:0}.bt-pill-dot[hidden]{display:none}.bt{position:relative;color:var(--blinknote-text);font-family:var(--blinknote-font-ui);font-size:var(--blinknote-text-base);line-height:1.45;padding-bottom:56px}.bt *,.bt *::before,.bt *::after,.bt-block *,.bt-block *::before,.bt-block *::after{box-sizing:border-box}.bt button,.bt-block button{appearance:none;-webkit-appearance:none;margin:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.bt button:focus-visible,.bt input:focus-visible,.bt-block button:focus-visible{outline:2px solid var(--blinknote-accent);outline-offset:1px}.bt-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:0 2px}.bt-summary[hidden]{display:none}.bt-summary-date{font-size:var(--blinknote-text-sm);font-weight:500;color:var(--blinknote-text-secondary)}.bt-summary-prog{display:flex;align-items:center;gap:8px;font-size:var(--blinknote-text-xs);color:var(--blinknote-text-muted);font-variant-numeric:tabular-nums}.bt-prog-track{width:72px;height:5px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-border);overflow:hidden}.bt-prog-fill{height:100%;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-accent);transition:width 220ms ease,background-color var(--blinknote-dur-fast) ease}.bt-prog-fill.bt-prog-done{background:var(--blinknote-success)}.bt-chip{padding:3px 10px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-pill);background:transparent;color:var(--blinknote-text-secondary);font-size:var(--blinknote-text-xs);font-weight:500;white-space:nowrap}.bt-chip:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}.bt-chip[aria-pressed='true']{border-color:var(--blinknote-accent);background:var(--blinknote-accent-soft);color:var(--blinknote-accent)}.bt-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}.bt-seg{display:inline-flex;padding:2px;gap:2px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-sm);background:var(--blinknote-surface)}.bt-seg button{display:inline-flex;align-items:center;gap:5px;border:0;padding:4px 10px;min-height:28px;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text-muted);font-size:var(--blinknote-text-sm);font-weight:500;white-space:nowrap}.bt-seg button:hover{color:var(--blinknote-text)}.bt-seg button[aria-selected='true'],.bt-seg button[aria-pressed='true']{background:var(--blinknote-surface-elevated);color:var(--blinknote-text);box-shadow:var(--blinknote-shadow-xs)}.bt-count{font-size:var(--blinknote-text-xs);color:var(--blinknote-text-faint);font-variant-numeric:tabular-nums}.bt-seg button[aria-selected='true'] .bt-count{color:var(--blinknote-text-muted)}.bt-tools{display:flex;align-items:center;gap:8px;flex:1;min-width:200px;justify-content:flex-end}.bt-search{flex:1;max-width:220px;min-width:120px;height:32px;padding:0 10px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-sm);background:var(--blinknote-surface);color:var(--blinknote-text);font-family:inherit;font-size:var(--blinknote-text-sm)}.bt-search::placeholder{color:var(--blinknote-text-faint)}.bt-search:focus{outline:none;border-color:var(--blinknote-border-strong)}.bt-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.bt-tags[hidden]{display:none}.bt-group{margin-bottom:18px}.bt-group:last-child{margin-bottom:0}.bt-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding:0 2px}.bt-group-left{display:inline-flex;align-items:center;gap:6px;min-width:0}.bt-group-title{margin:0;font-size:var(--blinknote-text-xs);font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--blinknote-text-muted)}button.bt-group-title{border:0;padding:2px 5px;margin:-2px -5px;border-radius:var(--blinknote-radius-xs);background:transparent;text-transform:none;letter-spacing:0;font-size:var(--blinknote-text-sm);font-weight:600;color:var(--blinknote-text)}button.bt-group-title:hover{background:var(--blinknote-item-hover);color:var(--blinknote-accent)}.bt-group-title.bt-overdue-head{color:var(--blinknote-danger)}.bt-group-count{font-size:var(--blinknote-text-xs);color:var(--blinknote-text-faint);font-variant-numeric:tabular-nums}.bt-bulk-btn{border:0;padding:3px 9px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-accent-soft);color:var(--blinknote-accent);font-size:var(--blinknote-text-xs);font-weight:500}.bt-bulk-btn:hover{opacity:0.85}.bt-list{border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface-elevated);overflow:hidden}.bt-row{display:flex;align-items:flex-start;gap:11px;padding:10px 12px;border-top:1px solid var(--blinknote-border-soft);transition:background-color var(--blinknote-dur-fast) ease}.bt-row:first-child{border-top:0}.bt-row:hover{background:var(--blinknote-item-hover)}.bt-row.bt-sub{padding-left:36px}.bt-row.bt-done .bt-text{color:var(--blinknote-text-muted);text-decoration:line-through}.bt-check{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-top:2px;padding:0;flex-shrink:0;border:1.5px solid var(--blinknote-border-strong);border-radius:var(--blinknote-radius-pill);background:transparent;color:var(--blinknote-on-accent);transition:background-color var(--blinknote-dur-fast) ease,border-color var(--blinknote-dur-fast) ease,transform var(--blinknote-dur-fast) ease}.bt-check::before{content:'';position:absolute;inset:-10px}.bt-check:hover{border-color:var(--blinknote-accent);transform:scale(1.06)}.bt-check:disabled{opacity:0.5;cursor:default}.bt-check.bt-p3{border-color:var(--blinknote-danger);background:var(--blinknote-danger-soft)}.bt-check.bt-p2{border-color:var(--blinknote-warning);background:var(--blinknote-warning-soft)}.bt-check[aria-checked='true']{border-color:var(--blinknote-accent);background:var(--blinknote-accent)}.bt-check svg{opacity:0;transform:scale(0.7);transition:opacity var(--blinknote-dur-fast) ease,transform var(--blinknote-dur-fast) ease}.bt-check[aria-checked='true'] svg{opacity:1;transform:scale(1)}.bt-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.bt-text{border:0;padding:0;background:transparent;color:var(--blinknote-text);font-size:var(--blinknote-text-base);font-weight:400;text-align:left;line-height:1.45;word-break:break-word}.bt-text:hover{color:var(--blinknote-accent)}.bt-bold{font-weight:600}.bt-code{padding:1px 4px;border-radius:4px;background:var(--blinknote-code-bg);font-family:var(--blinknote-font-mono);font-size:var(--blinknote-text-xs)}.bt-wiki{color:var(--blinknote-accent)}.bt-meta{display:flex;align-items:center;flex-wrap:wrap;gap:5px}.bt-due{display:inline-flex;align-items:center;padding:1px 6px;border-radius:var(--blinknote-radius-xs);background:var(--blinknote-surface);color:var(--blinknote-text-muted);font-size:var(--blinknote-text-xs);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}.bt-due.bt-due-today{background:var(--blinknote-accent-soft);color:var(--blinknote-accent)}.bt-due.bt-due-over{background:var(--blinknote-danger-soft);color:var(--blinknote-danger)}.bt-tag{border:0;padding:1px 6px;border-radius:var(--blinknote-radius-xs);background:var(--blinknote-surface);color:var(--blinknote-text-secondary);font-size:var(--blinknote-text-xs);font-weight:500}.bt-tag:hover{background:var(--blinknote-accent-soft);color:var(--blinknote-accent)}.bt-src{border:0;padding:1px 6px;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text-muted);font-size:var(--blinknote-text-xs);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bt-src:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}.bt-row-actions{display:inline-flex;align-items:center;gap:2px;flex-shrink:0;opacity:0;transition:opacity var(--blinknote-dur-fast) ease}.bt-row:hover .bt-row-actions,.bt-row:focus-within .bt-row-actions{opacity:1}.bt-act{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 7px;border:0;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text-muted);font-size:var(--blinknote-text-xs);font-weight:500;white-space:nowrap}.bt-act:hover{background:var(--blinknote-surface);color:var(--blinknote-text)}.bt-undo{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 14px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-md);background:var(--blinknote-surface-elevated);box-shadow:var(--blinknote-shadow-md);font-size:var(--blinknote-text-sm);color:var(--blinknote-text)}.bt-undo[hidden]{display:none}.bt-undo-btn{border:0;padding:4px 12px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-accent-soft);color:var(--blinknote-accent);font-size:var(--blinknote-text-xs);font-weight:600}.bt-undo-btn:hover{opacity:0.85}.bt-empty{display:flex;flex-direction:column;align-items:center;padding:40px 20px;text-align:center;border:1px dashed var(--blinknote-border);border-radius:var(--blinknote-radius-lg);color:var(--blinknote-text-muted);font-size:var(--blinknote-text-base)}.bt-empty-icon{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-bottom:10px;border-radius:var(--blinknote-radius-pill);background:var(--blinknote-success-soft);color:var(--blinknote-success)}.bt-empty-sub{margin:5px 0 0;font-size:var(--blinknote-text-sm);color:var(--blinknote-text-faint)}.bt-hint{margin:16px 0 0;font-size:var(--blinknote-text-xs);color:var(--blinknote-text-faint);text-align:center}.bt-block{border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface-elevated);padding:12px 14px;font-family:var(--blinknote-font-ui);font-size:var(--blinknote-text-sm);color:var(--blinknote-text)}.bt-block-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bt-block-title{font-size:var(--blinknote-text-sm);font-weight:600;color:var(--blinknote-text)}.bt-block-more{border:0;padding:2px 6px;margin:-2px -6px;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text-muted);font-size:var(--blinknote-text-xs);font-weight:500}.bt-block-more:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}.bt-block .bt-row{padding:7px 2px}.bt-block .bt-row:hover{background:transparent}@media (max-width:640px){.bt-controls{flex-direction:column;align-items:stretch}.bt-seg{width:100%;justify-content:space-between}.bt-seg button{flex:1;justify-content:center;padding:4px 6px}.bt-tools{justify-content:stretch}.bt-search{max-width:none}}@media (max-width:720px),(pointer:coarse){.bt-pill{min-height:44px;padding:0 10px;margin-right:0}.bt-check{width:22px;height:22px}.bt-row{padding:12px}.bt-row-actions{opacity:1}.bt-act{min-height:36px;padding:0 9px}.bt-chip{min-height:32px;padding:0 12px}}@media (prefers-reduced-motion:reduce){.bt-pill,.bt-check,.bt-check svg,.bt-row,.bt-row-actions,.bt-prog-fill{transition:none}}
 `
 
 export default {
   kind: 'plugin',
   id: ID,
   name: 'Tasks Inbox',
-  description: 'Gather every - [ ] task across your notes into a calm Tasks page with Today, Upcoming, Quick Add, one-click completion, and /tasks blocks.',
-  version: '1.0.0',
+  description: 'Gather every - [ ] task across your notes into a calm Tasks page with Today, Upcoming, tags, one-click completion, and /tasks blocks.',
+  version: '1.0.1',
   apiVersion: 2,
 
   activate(ctx) {
@@ -573,64 +556,6 @@ export default {
       })
     }
 
-    const addTask = async (rawText, dueKey, targetMode) => {
-      let clean = expandQuickDates(rawText.trim())
-      if (!clean) return false
-      if (dueKey && !DUE_RE.test(maskCode(clean))) clean += ' @' + dueKey
-      const taskLine = '- [ ] ' + clean
-
-      const notes = ctx.vault.listNotes()
-      const todayTitle = keyOf(todayDate())
-      let targetId = ''
-      let createTitle = ''
-
-      if (targetMode === 'active') {
-        targetId = ctx.vault.getActiveNoteId() || ''
-      } else if (targetMode === 'inbox') {
-        const hit = notes.find((n) => (n.title || '').trim().toLowerCase() === 'inbox')
-        if (hit) targetId = hit.id
-        else createTitle = 'Inbox'
-      } else {
-        const hit = notes.find((n) => (n.title || '').trim() === todayTitle)
-        if (hit) targetId = hit.id
-        else createTitle = todayTitle
-      }
-
-      if (targetId && canWrite) {
-        const ok = await enqueueNote(targetId, async () => {
-          const existing = (await ctx.vault.readNote(targetId)) || ''
-          const eol = existing.includes('\r\n') ? '\r\n' : '\n'
-          const sep = existing.length && !existing.endsWith('\n') ? eol : ''
-          const saved = await ctx.vault.writeNote(targetId, existing + sep + taskLine + eol)
-          if (saved) noteCache.delete(targetId)
-          return saved
-        })
-        if (ok) {
-          ctx.toast('Added task')
-          await scanVault(targetId)
-          return true
-        }
-        ctx.toast('Could not save task.')
-        return false
-      }
-
-      if (createTitle && typeof ctx.vault.createNote === 'function') {
-        try {
-          const newId = await ctx.vault.createNote(createTitle, '# ' + createTitle + '\n\n' + taskLine + '\n')
-          noteCache.delete(newId)
-          ctx.toast('Added task to ' + createTitle)
-          await scanVault(newId)
-          return true
-        } catch (e) {
-          ctx.toast('Could not create ' + createTitle + ' note.')
-          return false
-        }
-      }
-
-      ctx.toast('Saving tasks requires a newer Blink Note version.')
-      return false
-    }
-
     // ---------------------------------------------------------------- filtering & sorting
 
     const isTodayTask = (t, tk) => !t.done && ((!!t.due && t.due <= tk) || (!t.due && t.noteDate === tk))
@@ -794,10 +719,9 @@ export default {
         return {
           tab: ['today', 'upcoming', 'all', 'done'].includes(raw.tab) ? raw.tab : 'today',
           group: raw.group === 'note' ? 'note' : 'date',
-          target: ['today', 'inbox', 'active'].includes(raw.target) ? raw.target : 'today',
         }
       } catch (e) {
-        return { tab: 'today', group: 'date', target: 'today' }
+        return { tab: 'today', group: 'date' }
       }
     }
     const savePrefs = (p) => {
@@ -826,8 +750,6 @@ export default {
       }
       let activeTag = ''
       let searchQuery = ''
-      let manualDue = false
-      let quickDue = prefs.tab === 'today' ? 'today' : prefs.tab === 'upcoming' ? 'tomorrow' : ''
 
       const root = el('div', 'bt')
 
@@ -842,105 +764,7 @@ export default {
       summaryProg.append(summaryLabel, progTrack)
       summary.append(summaryDate, summaryProg)
 
-      // 1. Quick Add Composer
-      const form = el('form', 'bt-add')
-      const addTop = el('div', 'bt-add-top')
-      const addIcon = el('span', 'bt-add-icon')
-      addIcon.appendChild(svgIcon('plus', 16, 2))
-      const addInput = el('input', 'bt-add-input')
-      addInput.type = 'text'
-      addInput.placeholder = 'Add a task\u2026 (@today, @tomorrow, #tag, !!)'
-      addInput.setAttribute('aria-label', 'New task')
-      addInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          e.preventDefault()
-          e.stopPropagation()
-          addInput.blur()
-        }
-      })
-      const addBtn = el('button', 'bt-add-btn', 'Add')
-      addBtn.type = 'submit'
-      addTop.append(addIcon, addInput, addBtn)
-
-      const addBar = el('div', 'bt-add-bar')
-      const dueChips = el('div', 'bt-add-chips')
-      const dueChoices = [
-        { id: 'today', label: 'Today' },
-        { id: 'tomorrow', label: 'Tomorrow' },
-        { id: 'nextweek', label: 'Next week' },
-        { id: '', label: 'No date' },
-      ]
-      const dueBtns = dueChoices.map((c) => {
-        const b = el('button', 'bt-chip', c.label)
-        b.type = 'button'
-        b.addEventListener('click', () => {
-          manualDue = true
-          quickDue = c.id
-          syncDueChips()
-          addInput.focus()
-        })
-        dueChips.appendChild(b)
-        return { b, id: c.id }
-      })
-      const syncDueChips = () => {
-        for (let i = 0; i < dueBtns.length; i++) {
-          dueBtns[i].b.setAttribute('aria-pressed', dueBtns[i].id === quickDue ? 'true' : 'false')
-        }
-      }
-      syncDueChips()
-
-      const targetSel = el('select', 'bt-target')
-      targetSel.setAttribute('aria-label', 'Save task to')
-      const optToday = el('option', '', 'Today\u2019s note')
-      optToday.value = 'today'
-      const optInbox = el('option', '', 'Inbox')
-      optInbox.value = 'inbox'
-      const optActive = el('option', '', 'Current note')
-      optActive.value = 'active'
-      targetSel.append(optToday, optInbox, optActive)
-      targetSel.value = prefs.target
-      targetSel.addEventListener('change', () => {
-        prefs.target = targetSel.value
-        savePrefs(prefs)
-      })
-
-      const syncActiveOption = () => {
-        const activeId = ctx.vault.getActiveNoteId()
-        const active = ctx.vault.listNotes().find((n) => n.id === activeId)
-        const name = active && active.title ? active.title : 'Current note'
-        optActive.textContent = name.length > 22 ? name.slice(0, 22) + '\u2026' : name
-      }
-      syncActiveOption()
-
-      addBar.append(dueChips, targetSel)
-      form.append(addTop, addBar)
-
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault()
-        const submitted = addInput.value
-        const text = submitted.trim()
-        if (!text) return
-        addBtn.disabled = true
-        try {
-          const today = todayDate()
-          const dueKey = quickDue === 'today'
-            ? keyOf(today)
-            : quickDue === 'tomorrow'
-              ? keyOf(addDays(today, 1))
-              : quickDue === 'nextweek'
-                ? keyOf(addDays(today, 7))
-                : ''
-          const ok = await addTask(text, dueKey, prefs.target)
-          if (ok && addInput.value === submitted) {
-            addInput.value = ''
-            addInput.focus()
-          }
-        } finally {
-          addBtn.disabled = false
-        }
-      })
-
-      // 2. Smart View Tabs + Search + Group toggle
+      // 1. Smart View Tabs + Search + Group toggle
       const controls = el('div', 'bt-controls')
       const tabSeg = el('div', 'bt-seg')
       tabSeg.setAttribute('role', 'tablist')
@@ -955,10 +779,6 @@ export default {
       const selectTab = (id) => {
         prefs.tab = id
         savePrefs(prefs)
-        if (!manualDue) {
-          quickDue = id === 'today' ? 'today' : id === 'upcoming' ? 'tomorrow' : ''
-          syncDueChips()
-        }
         renderList()
       }
       for (let i = 0; i < tabDefs.length; i++) {
@@ -1011,25 +831,22 @@ export default {
       tools.append(searchInput, groupSeg)
       controls.append(tabSeg, tools)
 
-      // 3. Tag filter chips, task list, floating Undo bar
+      // 2. Tag filter chips, task list, floating Undo bar
       const tagsBar = el('div', 'bt-tags')
       tagsBar.hidden = true
       const listHost = el('div')
       const undoBar = el('div', 'bt-undo')
       undoBar.hidden = true
-      const hint = el('p', 'bt-hint', 'N to add \u00b7 / to filter \u00b7 1\u20134 switch views \u00b7 ' + SHORTCUT_LABEL)
+      const hint = el('p', 'bt-hint', '/ to filter \u00b7 1\u20134 switch views \u00b7 ' + SHORTCUT_LABEL)
 
-      root.append(summary, form, controls, tagsBar, listHost, hint, undoBar)
+      root.append(summary, controls, tagsBar, listHost, hint, undoBar)
       container.appendChild(root)
 
       const onKey = (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return
         const t = e.target
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return
-        if (e.key === 'n' || e.key === 'N') {
-          e.preventDefault()
-          addInput.focus()
-        } else if (e.key === '/') {
+        if (e.key === '/') {
           e.preventDefault()
           searchInput.focus()
         } else if (e.key >= '1' && e.key <= '4') {
@@ -1043,7 +860,6 @@ export default {
         const tk = keyOf(todayDate())
         const tomorrowKey = keyOf(addDays(todayDate(), 1))
         summaryDate.textContent = formatTodayHeading()
-        syncActiveOption()
 
         let todayOpen = 0, todayDone = 0, upN = 0, allN = 0, doneN = 0
         const tagCounts = new Map()
@@ -1162,7 +978,7 @@ export default {
           const subMsg = prefs.tab === 'today' && todayDone > 0 && !searchQuery && !activeTag
             ? 'You finished ' + todayDone + (todayDone === 1 ? ' task' : ' tasks') + ' today.'
             : !searchQuery && !activeTag && prefs.tab !== 'done'
-              ? 'Press N to add one above or write - [ ] in any note.'
+              ? 'Write - [ ] in any note and it will appear here automatically.'
               : ''
           if (subMsg) empty.appendChild(el('p', 'bt-empty-sub', subMsg))
           listHost.appendChild(empty)
