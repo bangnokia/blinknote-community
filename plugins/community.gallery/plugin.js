@@ -124,9 +124,9 @@ const CSS = `
 .bngal-act{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 6px;border-radius:var(--blinknote-radius-sm);color:var(--blinknote-text-muted);font-size:12px;font-weight:500;cursor:pointer;transition:background-color var(--blinknote-dur-fast,120ms) ease,color var(--blinknote-dur-fast,120ms) ease}
 .bngal-act:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
 .bngal-strip-wrap{position:relative}
-.bngal-strip{display:flex;align-items:stretch;gap:12px;overflow-x:auto;overflow-y:hidden;padding:0 28px 8px 0;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
+.bngal-strip{display:flex;align-items:stretch;gap:12px;overflow-x:auto;overflow-y:hidden;padding:0 28px 8px 0;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
 .bngal.is-drag-over .bngal-strip{outline:2px dashed var(--blinknote-accent);outline-offset:4px;border-radius:var(--blinknote-radius-sm)}
-.bngal-tile{position:relative;flex:0 0 264px;width:264px;aspect-ratio:1/1;scroll-snap-align:start;overflow:hidden;border-radius:2px;background:var(--blinknote-surface-subtle)}
+.bngal-tile{position:relative;flex:0 0 264px;width:264px;aspect-ratio:1/1;overflow:hidden;border-radius:2px;background:var(--blinknote-surface-subtle)}
 .bngal-open{display:block;width:100%;height:100%;padding:0}
 .bngal-img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 220ms ease}
 .bngal-tile:hover .bngal-img{transform:scale(1.015)}
@@ -179,7 +179,7 @@ const CSS = `
 .bngal-mgr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--blinknote-border-soft);flex-shrink:0}
 .bngal-mgr-hint{font-size:12px;color:var(--blinknote-text-faint)}
 .bngal-mgr-acts{display:flex;align-items:center;gap:6px}
-@media (max-width:600px){.bngal-strip{gap:8px;padding-right:16px;scroll-snap-type:x mandatory}.bngal-tile{flex:0 0 74%;width:74%}.bngal-lb-stage{padding:24px 12px 44px}.bngal-mgr-hint{display:none}}
+@media (max-width:600px){.bngal-strip{gap:8px;padding-right:16px}.bngal-tile{flex:0 0 74%;width:74%}.bngal-lb-stage{padding:24px 12px 44px}.bngal-mgr-hint{display:none}}
 @media (hover:none),(pointer:coarse){.bngal-head{opacity:1}.bngal-mgr-ctrl{opacity:1}.bngal-mgr-ic{width:26px;height:26px}}
 `
 
@@ -188,7 +188,7 @@ export default {
   id: ID,
   name: 'Gallery',
   description: 'Horizontal square-cropped photo strip from a ```gallery block with drag-to-reorder management and full-screen lightbox.',
-  version: '1.1.2',
+  version: '1.1.3',
   apiVersion: 1,
 
   activate(ctx) {
@@ -807,7 +807,6 @@ export default {
           stripWrap.style.width = ''
           stripWrap.style.marginLeft = ''
           stripEl.style.paddingLeft = ''
-          stripEl.style.scrollPaddingLeft = ''
           return
         }
         const cr = container.getBoundingClientRect()
@@ -819,12 +818,10 @@ export default {
           stripWrap.style.width = fullW + 'px'
           stripWrap.style.marginLeft = -leftOffset + 'px'
           stripEl.style.paddingLeft = leftOffset + 'px'
-          stripEl.style.scrollPaddingLeft = leftOffset + 'px'
         } else {
           stripWrap.style.width = ''
           stripWrap.style.marginLeft = ''
           stripEl.style.paddingLeft = ''
-          stripEl.style.scrollPaddingLeft = ''
         }
       }
       const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fitFullBleed) : null

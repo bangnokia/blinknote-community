@@ -21,6 +21,9 @@ Turn a plain Markdown ` ```gallery ` block into an editorial horizontal photo st
 
 ## Changelog
 
+### 1.1.3
+- Removed scroll-snapping on the gallery strip for smooth, free horizontal scrolling.
+
 ### 1.1.2
 - Removed overlay prev/next arrows and `×` close button from the lightbox for a completely clean view (click/tap or press `Esc` to close; swipe or use `←`/`→` to browse).
 
