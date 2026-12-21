@@ -31,6 +31,10 @@ Turn a plain Markdown ` ```kanban ` code block into a full-width, interactive Ka
 
 ## Changelog
 
+### 2.0.1
+- Moved `+ Column` into a compact header button next to `Edit Markdown` (no wasted column space at the right end).
+- Simplified each column's add-card trigger to a minimal centered `+` icon.
+
 ### 2.0.0
 - Added drag-and-drop between and within columns (preserving subtasks, auto-checking into `Done`).
 - Added interactive card & subtask checkboxes, inline `+ Add card` / `+ Add column`, double-click inline editing, mobile-friendly **Move to** menu, and **Edit Markdown** button.

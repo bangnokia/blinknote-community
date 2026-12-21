@@ -379,9 +379,11 @@ const CSS = `
 .bnkb-link:hover{text-decoration:underline;text-underline-offset:3px}
 .bnkb-card.is-done .bnkb-link{color:var(--blinknote-text-muted);background:transparent;padding:0}
 .bnkb-col-empty{margin:0;padding:14px 8px;text-align:center;font-size:12px;color:var(--blinknote-text-faint);border:1px dashed var(--blinknote-border);border-radius:var(--blinknote-radius-md)}
-.bnkb-add-trigger{display:flex;align-items:center;gap:6px;width:100%;margin-top:6px;padding:6px 8px;border:0;border-radius:var(--blinknote-radius-md);background:transparent;color:var(--blinknote-text-muted);font-size:12px;font-weight:500;text-align:left;transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}
+.bnkb-add-trigger{display:flex;align-items:center;justify-content:center;width:100%;height:28px;margin-top:6px;padding:0;border:0;border-radius:var(--blinknote-radius-md);background:transparent;color:var(--blinknote-text-faint);transition:background-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease}
 .bnkb-add-trigger:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
 .bnkb-inline-form{margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.bnkb-col-add-bar{display:flex;align-items:center;gap:6px;margin:0 2px 10px;max-width:320px}
+.bnkb-col-add-bar .bnkb-inline-input{flex:1;min-width:0;padding:5px 9px}
 .bnkb-inline-input{width:100%;padding:7px 9px;border:1px solid var(--blinknote-border-strong);border-radius:var(--blinknote-radius-md);background:var(--blinknote-surface-elevated);color:var(--blinknote-text);font-family:inherit;font-size:13px;line-height:1.4;-webkit-user-select:text;user-select:text}
 .bnkb-inline-input::placeholder{color:var(--blinknote-text-faint)}
 .bnkb-inline-actions{display:flex;align-items:center;gap:6px}
@@ -389,9 +391,6 @@ const CSS = `
 .bnkb-btn-pri:hover{background:var(--blinknote-accent-hover)}
 .bnkb-btn-sec{height:26px;padding:0 8px;border:0;border-radius:var(--blinknote-radius-sm);background:transparent;color:var(--blinknote-text-muted);font-size:12px;font-weight:500}
 .bnkb-btn-sec:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
-.bnkb-add-col{flex:0 0 200px;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 12px;border:1px dashed var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:transparent;color:var(--blinknote-text-muted);font-size:13px;font-weight:500;transition:border-color var(--blinknote-dur-fast) ease,color var(--blinknote-dur-fast) ease,background-color var(--blinknote-dur-fast) ease}
-.bnkb-add-col:hover{border-color:var(--blinknote-border-strong);background:var(--blinknote-surface);color:var(--blinknote-text)}
-.bnkb-add-col-box{flex:0 0 220px;padding:10px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-lg);background:var(--blinknote-surface)}
 .bnkb-menu{position:fixed;z-index:var(--blinknote-z-floating,40);min-width:156px;padding:4px;border:1px solid var(--blinknote-border);border-radius:var(--blinknote-radius-md);background:var(--blinknote-surface-elevated);box-shadow:var(--blinknote-shadow-md);font-family:var(--blinknote-font-ui);font-size:13px;color:var(--blinknote-text)}
 .bnkb-menu-label{padding:5px 8px 3px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;color:var(--blinknote-text-faint)}
 .bnkb-menu button{appearance:none;-webkit-appearance:none;display:flex;align-items:center;width:100%;padding:6px 8px;border:0;border-radius:var(--blinknote-radius-xs);background:transparent;color:var(--blinknote-text);font:inherit;font-weight:500;text-align:left;cursor:pointer}
@@ -403,7 +402,7 @@ const CSS = `
 .bnkb-empty-title{font-size:14px;font-weight:600;color:var(--blinknote-text-secondary)}
 .bnkb-empty-text{margin-top:4px;font-size:13px;color:var(--blinknote-text-muted)}
 .bnkb-empty-hint{margin-top:8px;font-size:12px;color:var(--blinknote-text-faint)}
-@media (max-width:600px){.bnkb-board{scroll-snap-type:x mandatory;gap:8px}.bnkb-col{flex:0 0 82%;max-width:none}.bnkb-add-col{flex:0 0 180px}}
+@media (max-width:600px){.bnkb-board{scroll-snap-type:x mandatory;gap:8px}.bnkb-col{flex:0 0 82%;max-width:none}}
 @media (hover:none),(pointer:coarse){.bnkb-card-more{opacity:1;width:30px;height:30px}.bnkb-check{width:20px;height:20px}.bnkb-menu button{min-height:38px}}
 `
 
@@ -412,7 +411,7 @@ export default {
   id: 'community.kanban',
   name: 'Kanban',
   description: 'Full-width interactive Kanban board from a ```kanban block with drag-and-drop, checkboxes, inline card/column creation, tags, and [[links]].',
-  version: '2.0.0',
+  version: '2.0.1',
   apiVersion: 2,
 
   activate(ctx) {
@@ -594,6 +593,7 @@ export default {
           }
         }
 
+        let colAddBar = null
         if (board.title || tasks || editor) {
           const top = el('div', 'bnkb-top')
           const title = el('div', 'bnkb-title')
@@ -601,6 +601,42 @@ export default {
           top.append(title)
           const right = el('div', 'bnkb-top-meta')
           if (tasks) right.append(el('span', 'bnkb-summary', done + ' of ' + tasks + ' done'))
+          if (writable) {
+            const addColBtn = el('button', 'bnkb-edit-md')
+            addColBtn.type = 'button'
+            addColBtn.title = 'Add column'
+            addColBtn.setAttribute('aria-label', 'Add column')
+            addColBtn.append(svgIcon('plus', 12, 2), el('span', '', 'Column'))
+            addColBtn.addEventListener('click', (e) => {
+              e.stopPropagation()
+              if (colAddBar) { colAddBar.remove(); colAddBar = null; return }
+              const bar = el('form', 'bnkb-col-add-bar')
+              const input = el('input', 'bnkb-inline-input')
+              input.type = 'text'
+              input.placeholder = 'New column name'
+              const saveBtn = el('button', 'bnkb-btn-pri', 'Add')
+              saveBtn.type = 'submit'
+              const cancelBtn = el('button', 'bnkb-btn-sec', 'Cancel')
+              cancelBtn.type = 'button'
+              cancelBtn.addEventListener('click', () => { bar.remove(); colAddBar = null })
+              input.addEventListener('keydown', (ev) => {
+                if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); bar.remove(); colAddBar = null }
+              })
+              bar.addEventListener('submit', async (ev) => {
+                ev.preventDefault()
+                const val = input.value.trim()
+                if (!val) return
+                saveBtn.disabled = true
+                const ok = await addColumn(val)
+                if (!ok) saveBtn.disabled = false
+              })
+              bar.append(input, saveBtn, cancelBtn)
+              top.after(bar)
+              colAddBar = bar
+              input.focus()
+            })
+            right.append(addColBtn)
+          }
           if (editor) {
             const editBtn = el('button', 'bnkb-edit-md')
             editBtn.type = 'button'
@@ -857,11 +893,13 @@ export default {
 
           colEl.append(list)
 
-          // Inline "+ Add card" at the bottom of each column
+          // Minimal "+" icon trigger at the bottom of each column
           if (writable) {
             const addBtn = el('button', 'bnkb-add-trigger')
             addBtn.type = 'button'
-            addBtn.append(svgIcon('plus', 13, 2), el('span', '', 'Add card'))
+            addBtn.title = 'Add card'
+            addBtn.setAttribute('aria-label', 'Add card')
+            addBtn.append(svgIcon('plus', 14, 2))
             addBtn.addEventListener('click', (e) => {
               e.stopPropagation()
               const form = el('form', 'bnkb-inline-form')
@@ -895,43 +933,6 @@ export default {
 
           scroller.append(colEl)
         })
-
-        // "+ Add column" at the right end of the board
-        if (writable) {
-          const addColBtn = el('button', 'bnkb-add-col')
-          addColBtn.type = 'button'
-          addColBtn.append(svgIcon('plus', 14, 2), el('span', '', 'Add column'))
-          addColBtn.addEventListener('click', (e) => {
-            e.stopPropagation()
-            const box = el('form', 'bnkb-add-col-box')
-            const input = el('input', 'bnkb-inline-input')
-            input.type = 'text'
-            input.placeholder = 'Column name'
-            const acts = el('div', 'bnkb-inline-actions')
-            acts.style.marginTop = '6px'
-            const saveBtn = el('button', 'bnkb-btn-pri', 'Add')
-            saveBtn.type = 'submit'
-            const cancelBtn = el('button', 'bnkb-btn-sec', 'Cancel')
-            cancelBtn.type = 'button'
-            cancelBtn.addEventListener('click', () => box.replaceWith(addColBtn))
-            acts.append(saveBtn, cancelBtn)
-            box.append(input, acts)
-            input.addEventListener('keydown', (ev) => {
-              if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); box.replaceWith(addColBtn) }
-            })
-            box.addEventListener('submit', async (ev) => {
-              ev.preventDefault()
-              const val = input.value.trim()
-              if (!val) return
-              saveBtn.disabled = true
-              const ok = await addColumn(val)
-              if (!ok) saveBtn.disabled = false
-            })
-            addColBtn.replaceWith(box)
-            input.focus()
-          })
-          scroller.append(addColBtn)
-        }
 
         root.append(scroller)
       }
