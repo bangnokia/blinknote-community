@@ -38,6 +38,9 @@ limit: 10
 
 ## Changelog
 
+### 1.0.6
+- Fixed checkbox vertical alignment with task text and switched the sidebar icon to a cleaner list icon.
+
 ### 1.0.5
 - Added more breathing room between note/date headers, task cards, and rows, with subtle count pills.
 
