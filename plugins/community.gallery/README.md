@@ -21,6 +21,9 @@ Turn a plain Markdown ` ```gallery ` block into an editorial horizontal photo st
 
 ## Changelog
 
+### 1.1.2
+- Removed overlay prev/next arrows and `×` close button from the lightbox for a completely clean view (click/tap or press `Esc` to close; swipe or use `←`/`→` to browse).
+
 ### 1.1.1
 - Full-bleed horizontal scrolling: photo #1 starts aligned with the note's text column at rest, and photos now scroll smoothly all the way across to the left edge of the viewport instead of clipping at the text wrapper.
 

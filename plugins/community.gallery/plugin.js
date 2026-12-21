@@ -142,19 +142,11 @@ const CSS = `
 .bngal-btn-sec{height:28px;padding:0 10px;border-radius:var(--blinknote-radius-sm);color:var(--blinknote-text-muted);font-size:12px;font-weight:500}
 .bngal-btn-sec:hover{background:var(--blinknote-item-hover);color:var(--blinknote-text)}
 /* Lightbox */
-.bngal-lb{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff;font-family:var(--blinknote-font-ui)}
+.bngal-lb{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#fff;font-family:var(--blinknote-font-ui);cursor:zoom-out}
 .bngal-lb::backdrop{background:rgba(0,0,0,0.88)}
 .bngal-lb[open]{display:flex;flex-direction:column;align-items:center;justify-content:center}
-:where(.bngal-lb button){appearance:none;-webkit-appearance:none;margin:0;border:0;background:transparent;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bngal-lb-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:48px 56px 56px;box-sizing:border-box}
+.bngal-lb-stage{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:32px 24px 48px;box-sizing:border-box}
 .bngal-lb-img{max-width:100%;max-height:100%;object-fit:contain;border-radius:2px;user-select:none;-webkit-user-select:none}
-.bngal-lb-close{position:fixed;top:14px;right:16px;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:var(--blinknote-radius-pill);background:rgba(255,255,255,0.12)}
-.bngal-lb-close:hover{background:rgba(255,255,255,0.22)}
-.bngal-lb-nav{position:fixed;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:var(--blinknote-radius-pill);background:rgba(255,255,255,0.12)}
-.bngal-lb-nav:hover{background:rgba(255,255,255,0.24)}
-.bngal-lb-nav[hidden]{display:none}
-.bngal-lb-prev{left:14px}
-.bngal-lb-next{right:14px}
 .bngal-lb-foot{position:fixed;left:16px;right:16px;bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px;color:rgba(255,255,255,0.82);pointer-events:none}
 .bngal-lb-cap{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72vw}
 .bngal-lb-idx{font-variant-numeric:tabular-nums;color:rgba(255,255,255,0.58)}
@@ -187,7 +179,7 @@ const CSS = `
 .bngal-mgr-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--blinknote-border-soft);flex-shrink:0}
 .bngal-mgr-hint{font-size:12px;color:var(--blinknote-text-faint)}
 .bngal-mgr-acts{display:flex;align-items:center;gap:6px}
-@media (max-width:600px){.bngal-strip{gap:8px;padding-right:16px;scroll-snap-type:x mandatory}.bngal-tile{flex:0 0 74%;width:74%}.bngal-lb-stage{padding:48px 12px 52px}.bngal-lb-nav{width:34px;height:34px}.bngal-mgr-hint{display:none}}
+@media (max-width:600px){.bngal-strip{gap:8px;padding-right:16px;scroll-snap-type:x mandatory}.bngal-tile{flex:0 0 74%;width:74%}.bngal-lb-stage{padding:24px 12px 44px}.bngal-mgr-hint{display:none}}
 @media (hover:none),(pointer:coarse){.bngal-head{opacity:1}.bngal-mgr-ctrl{opacity:1}.bngal-mgr-ic{width:26px;height:26px}}
 `
 
@@ -196,7 +188,7 @@ export default {
   id: ID,
   name: 'Gallery',
   description: 'Horizontal square-cropped photo strip from a ```gallery block with drag-to-reorder management and full-screen lightbox.',
-  version: '1.1.1',
+  version: '1.1.2',
   apiVersion: 1,
 
   activate(ctx) {
@@ -255,23 +247,11 @@ export default {
     const lbStage = el('div', 'bngal-lb-stage')
     const lbImg = el('img', 'bngal-lb-img')
     lbStage.append(lbImg)
-    const lbClose = el('button', 'bngal-lb-close')
-    lbClose.type = 'button'
-    lbClose.setAttribute('aria-label', 'Close preview')
-    lbClose.append(svgIcon('close', 18, 2))
-    const lbPrev = el('button', 'bngal-lb-nav bngal-lb-prev')
-    lbPrev.type = 'button'
-    lbPrev.setAttribute('aria-label', 'Previous photo')
-    lbPrev.append(svgIcon('left', 20, 2))
-    const lbNext = el('button', 'bngal-lb-nav bngal-lb-next')
-    lbNext.type = 'button'
-    lbNext.setAttribute('aria-label', 'Next photo')
-    lbNext.append(svgIcon('right', 20, 2))
     const lbFoot = el('div', 'bngal-lb-foot')
     const lbCap = el('span', 'bngal-lb-cap')
     const lbIdx = el('span', 'bngal-lb-idx')
     lbFoot.append(lbCap, lbIdx)
-    lb.append(lbStage, lbClose, lbPrev, lbNext, lbFoot)
+    lb.append(lbStage, lbFoot)
 
     let lbItems = []
     let lbPos = 0
@@ -289,8 +269,6 @@ export default {
       const cap = item.alt && item.alt.toLowerCase() !== 'image' ? item.alt : ''
       lbCap.textContent = cap
       lbIdx.textContent = lbItems.length > 1 ? (lbPos + 1) + ' / ' + lbItems.length : ''
-      lbPrev.hidden = lbItems.length <= 1
-      lbNext.hidden = lbItems.length <= 1
     }
 
     const closeLb = () => {
@@ -312,21 +290,28 @@ export default {
       if (!lb.open && typeof lb.showModal === 'function') lb.showModal()
     }
 
-    lbClose.addEventListener('click', (e) => { e.stopPropagation(); closeLb() })
-    lbPrev.addEventListener('click', (e) => { e.stopPropagation(); showLbAt(lbPos - 1) })
-    lbNext.addEventListener('click', (e) => { e.stopPropagation(); showLbAt(lbPos + 1) })
-    lbStage.addEventListener('click', (e) => { if (e.target === lbStage) closeLb() })
+    let touchX = 0
+    let swiped = false
+    lb.addEventListener('click', () => {
+      if (swiped) { swiped = false; return }
+      closeLb()
+    })
     lb.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') { e.preventDefault(); showLbAt(lbPos - 1) }
       else if (e.key === 'ArrowRight') { e.preventDefault(); showLbAt(lbPos + 1) }
     })
-    let touchX = 0
-    lbStage.addEventListener('touchstart', (e) => { if (e.touches && e.touches.length === 1) touchX = e.touches[0].clientX }, { passive: true })
+    lbStage.addEventListener('touchstart', (e) => {
+      swiped = false
+      if (e.touches && e.touches.length === 1) touchX = e.touches[0].clientX
+    }, { passive: true })
     lbStage.addEventListener('touchend', (e) => {
       if (!touchX || !e.changedTouches || !e.changedTouches.length) return
       const dx = e.changedTouches[0].clientX - touchX
       touchX = 0
-      if (Math.abs(dx) > 48 && lbItems.length > 1) showLbAt(lbPos + (dx < 0 ? 1 : -1))
+      if (Math.abs(dx) > 48 && lbItems.length > 1) {
+        swiped = true
+        showLbAt(lbPos + (dx < 0 ? 1 : -1))
+      }
     }, { passive: true })
     lb.addEventListener('close', () => {
       lbImg.removeAttribute('src')
