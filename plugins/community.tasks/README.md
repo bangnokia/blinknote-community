@@ -38,6 +38,9 @@ limit: 10
 
 ## Changelog
 
+### 1.0.5
+- Added more breathing room between note/date headers, task cards, and rows, with subtle count pills.
+
 ### 1.0.4
 - Removed the top date summary header on the Open tab for a cleaner layout.
 
