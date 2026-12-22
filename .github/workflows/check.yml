@@ -14,3 +14,4 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/build-index.mjs --check
+      - run: node --test tests/*.test.mjs

@@ -13,6 +13,7 @@ plugins/<id>/manifest.json      id, name, author, description, version, apiVersi
 themes/<id>/theme.json          the theme, including name, author, description, version
 types/blinknote-plugin.d.ts     the plugin API types
 scripts/build-index.mjs         rebuilds index.json
+tests/                          checks for plugins with logic of their own (`node --test tests/*.test.mjs`)
 ```
 
 The directory name is the id. Plugin ids are 2-48 characters of `a-z 0-9 . -` (for example `community.pomodoro`); theme ids are 1-32 characters of `a-z 0-9 -`.

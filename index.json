@@ -126,6 +126,24 @@
       "sha256": "07c57f969216447255ad996146714a1f9d6531796299f858693879d8f0070930"
     },
     {
+      "id": "community.sheet",
+      "name": "Sheet",
+      "author": "Blink Note",
+      "description": "A small spreadsheet inside your note. Type /sheet for formulas, totals, sorting and pasting from Excel or Google Sheets.",
+      "version": "1.0.0",
+      "apiVersion": 3,
+      "tags": [
+        "spreadsheet",
+        "table",
+        "formulas",
+        "budget",
+        "csv"
+      ],
+      "path": "plugins/community.sheet/plugin.js",
+      "readme": "plugins/community.sheet/README.md",
+      "sha256": "10ea8ce953dfc8342244ea598079bd14b84b7bbd962d7dc1ed91560b23f3b608"
+    },
+    {
       "id": "community.tasks",
       "name": "Tasks Inbox",
       "author": "Blink Note",

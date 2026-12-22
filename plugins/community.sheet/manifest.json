@@ -1,0 +1,10 @@
+{
+  "id": "community.sheet",
+  "name": "Sheet",
+  "author": "Blink Note",
+  "description": "A small spreadsheet inside your note. Type /sheet for formulas, totals, sorting and pasting from Excel or Google Sheets.",
+  "version": "1.0.0",
+  "apiVersion": 3,
+  "tags": ["spreadsheet", "table", "formulas", "budget", "csv"],
+  "codeBlocks": ["sheet"]
+}

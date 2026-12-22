@@ -111,6 +111,31 @@ export type CodeBlockRenderer = (
   context: { editor: boolean },
 ) => (() => void) | void
 
+/** An editable block that owns a whole fence (plugin API 3). */
+export interface BlockWidget {
+  /** The text between the fences changed, through this widget or from elsewhere. */
+  update(source: string): void
+  /** The cursor moved onto the block. Focus an element inside `host`. */
+  focus(from: 'start' | 'end'): void
+  destroy(): void
+}
+
+export interface BlockWidgetContext {
+  /** Replaces the text between the fences as one undoable, synced edit. */
+  change(source: string): void
+  /** Returns the cursor to the text above or below the block. */
+  leave(direction: 'up' | 'down'): void
+  /** Deletes the block and leaves the cursor in its place. */
+  remove(): void
+  undo(): void
+  redo(): void
+  /** The editor's Vim mode, or null when Vim keys are off. */
+  vim(): 'normal' | 'insert' | null
+  setVim(mode: 'normal' | 'insert'): void
+}
+
+export type BlockWidgetFactory = (host: HTMLElement, source: string, context: BlockWidgetContext) => BlockWidget
+
 export interface PluginContext {
   readonly id: string
   /** Plugin API version of the running app. */
@@ -118,6 +143,8 @@ export interface PluginContext {
   registerCommand(cmd: CommandDefinition): () => void
   registerShortcut(combo: string, fn: () => void): () => void
   registerCodeBlockRenderer(lang: string, render: CodeBlockRenderer): () => void
+  /** Adds an editable block that keeps the keyboard focus. Needs plugin API 3. */
+  registerBlockWidget(lang: string, create: BlockWidgetFactory): () => void
   registerActions(provider: () => QuickItem[]): () => void
   registerNoteMenuItems(provider: (note: NoteSummary) => PluginMenuItem[]): () => void
   registerSidebarSection(section: SidebarSectionSpec): () => void
@@ -171,7 +198,7 @@ export interface BlinknotePlugin {
   name: string
   description: string
   version: string
-  /** Lowest plugin API version the plugin needs (currently 2). A newer number than the app supports keeps it from loading. */
+  /** Lowest plugin API version the plugin needs (currently 3). A newer number than the app supports keeps it from loading. */
   apiVersion?: number
   activate(ctx: PluginContext): void | Promise<void>
   deactivate?(): void | Promise<void>
