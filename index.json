@@ -130,7 +130,7 @@
       "name": "Tasks Inbox",
       "author": "Blink Note",
       "description": "Gather every - [ ] task across your notes into a calm Tasks page grouped by date or note, with one-click completion and /tasks blocks.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "apiVersion": 2,
       "tags": [
         "productivity",
@@ -141,7 +141,7 @@
       ],
       "path": "plugins/community.tasks/plugin.js",
       "readme": "plugins/community.tasks/README.md",
-      "sha256": "4a4b102376f773734c0533ffae6dc0237e4331f90cb9268d0ce3c777e28ffc46"
+      "sha256": "679f46a814ffaf6fa6dadd3651d5feea0511ab72e145756a9e8969015187ee24"
     },
     {
       "id": "community.templates",

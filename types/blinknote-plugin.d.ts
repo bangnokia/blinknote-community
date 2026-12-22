@@ -82,6 +82,8 @@ export interface PluginViewSpec {
   /** Shown in the sidebar and the page header. */
   title: string
   icon: IconName
+  /** Ask for a tab next to Notes on phones. The first view that asks gets it. */
+  mobileTab?: boolean
   /**
    * Fill `container` with the page. Called every time the page opens.
    * Return a function that removes listeners and timers started here.

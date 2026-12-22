@@ -287,7 +287,7 @@ export default {
   id: ID,
   name: 'Tasks Inbox',
   description: 'Gather every - [ ] task across your notes into a calm Tasks page grouped by date or note, with one-click completion and /tasks blocks.',
-  version: '1.1.0',
+  version: '1.2.0',
   apiVersion: 2,
 
   activate(ctx) {
@@ -1098,6 +1098,7 @@ export default {
         id: VIEW,
         title: 'Tasks',
         icon: 'contents',
+        mobileTab: true,
         render: renderPage,
       })
     }

@@ -38,6 +38,9 @@ limit: 10
 
 ## Changelog
 
+### 1.2.0
+- On phones, Tasks sits next to Notes in the bottom bar (needs the latest Blink Note).
+
 ### 1.1.0
 - Flat, quieter Tasks page: removed cards, borders and pills in favor of spacing and type.
 - Removed the text filter. Narrow the list with tags, or use the app's own search.
