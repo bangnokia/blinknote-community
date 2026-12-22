@@ -3,7 +3,7 @@
   "name": "Tasks Inbox",
   "author": "Blink Note",
   "description": "Gather every - [ ] task across your notes into a calm Tasks page grouped by date or note, with one-click completion and /tasks blocks.",
-  "version": "1.0.6",
+  "version": "1.1.0",
   "apiVersion": 2,
   "tags": ["productivity", "tasks", "todo", "inbox", "gtd"],
   "codeBlocks": ["tasks"]

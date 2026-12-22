@@ -8,7 +8,7 @@ Every `- [ ]` checkbox across your vault, gathered into one calm **Tasks** page�
 - **One-click completion + Undo**: Check off tasks right inside **Tasks Inbox** or inside a `/tasks` block—the source note updates automatically (with a `✅ YYYY-MM-DD` stamp) and a floating **Undo** bar lets you reverse any change.
 - **Quick reschedule**: Tap the clock icon on any open task to schedule it for **Today**, **Tomorrow**, **Next week**, or **Clear date**—plus **Move all to Today** on overdue tasks.
 - **Today progress**: See today's date and a live completion bar (`3 of 5 done`) at the top of the Today view.
-- **Clean Open & Done views**: Group open tasks by **Date** (Overdue → Today → Tomorrow → Upcoming → Anytime) or by **Note** (preserving indented subtasks), with `#tag` filter chips and instant search.
+- **Clean Open & Done views**: Group open tasks by **Date** (Overdue → Today → Tomorrow → Upcoming → Anytime) or by **Note** (preserving indented subtasks), with `#tag` filters.
 - **Rich inline text**: Renders `**bold**`, `` `code` ``, and `[[Wiki Links]]` cleanly while keeping your Markdown untouched.
 - **Embedded `/tasks` block**: Insert a live task list into any note with optional filters (`view`, `tag`, `limit`).
 
@@ -33,10 +33,14 @@ limit: 10
 ## Commands & Shortcuts
 
 - **`Alt+Shift+T`** (`Option+Shift+T` on macOS): Open Tasks Inbox.
-- **Inside Tasks Inbox**: `/` to filter, `1` Open / `2` Done, `Esc` to clear filter.
+- **Inside Tasks Inbox**: `1` Open / `2` Done.
 - **`/tasks`**: Insert a live tasks code block.
 
 ## Changelog
+
+### 1.1.0
+- Flat, quieter Tasks page: removed cards, borders and pills in favor of spacing and type.
+- Removed the text filter. Narrow the list with tags, or use the app's own search.
 
 ### 1.0.6
 - Fixed checkbox vertical alignment with task text and switched the sidebar icon to a cleaner list icon.
